@@ -33,7 +33,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 }
 :root[data-theme="dark"]{ --bg:#000; --panel:#1c1c1e; --label:#fff; --label2:rgba(235,235,245,.6); --sep:rgba(84,84,88,.6); --fill:rgba(118,118,128,.24); --fill2:rgba(120,120,128,.32); --tint:#0a84ff; --green:#30d158; --orange:#ff9f0a; --glass:rgba(44,44,46,.72); }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--bg);color:var(--label);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;font-size:17px;line-height:1.3;-webkit-font-smoothing:antialiased}
 button{font:inherit;border:0;cursor:pointer;background:none;color:var(--tint)}
 button:focus-visible{outline:2px solid var(--tint);outline-offset:-2px;border-radius:8px}
@@ -44,12 +44,14 @@ button,.ed{touch-action:manipulation}
 .appbar{position:fixed;top:0;left:0;right:0;z-index:6;height:calc(52px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 16px 0;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 .appbar>*{pointer-events:auto}
 .appbar h1{margin:0;font-size:24px;font-weight:700;letter-spacing:.01em}
-.pbtn{position:relative;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:rgba(255,149,0,.16);background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--orange);transition:transform .35s var(--ease)}
-.pbtn::after{content:"";position:absolute;inset:-8px}
-.pbtn svg{width:22px;height:22px}
-.pbtn:active{transform:scale(.9)}
-.abtns{display:flex;gap:10px}
-.nbtn{background:rgba(0,122,255,.14);background:color-mix(in srgb,var(--tint) 14%,transparent);color:var(--tint)}
+.pill{display:flex;align-items:center;height:44px;padding:0 4px;border-radius:22px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 4px 16px rgba(0,0,0,.14),inset 0 0 0 .5px var(--sep)}
+.pb{position:relative;width:46px;height:38px;border-radius:19px;display:grid;place-items:center;transition:background .2s,transform .2s var(--ease)}
+.pb::after{content:"";position:absolute;inset:-5px 0}
+.pb svg{width:22px;height:22px}
+.pb.red{color:#ff3b30}
+.pb.blue{color:var(--tint)}
+.pb:active{background:var(--fill);transform:scale(.9)}
+.sep{width:.5px;height:20px;background:var(--sep)}
 .ff.ok{color:var(--green)}
 .ff.warn{color:var(--orange)}
 
@@ -66,7 +68,6 @@ button,.ed{touch-action:manipulation}
 body.edit .fl{animation:none}
 .tilt{transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
 .flipper{position:relative;transition:transform .8s cubic-bezier(.3,1.25,.45,1)}
-.flipper.flipped{transform:rotateY(180deg)}
 .card{transition:visibility 0s}
 .flipper.flipped #front,.flipper:not(.flipped) #back{visibility:hidden;transition:visibility 0s .3s}
 .hl{margin:0;min-height:36px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;font-size:13px;color:var(--label2);text-align:center}
@@ -80,19 +81,7 @@ body.edit .fl{animation:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* barra azioni: due pillole dentro un unico vetro */
-.bar{position:fixed;left:0;right:0;margin:0 auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:calc(100% - 32px);max-width:360px;height:64px;padding:6px;gap:6px;display:flex;border-radius:32px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 12px 32px rgba(0,0,0,.18),inset 0 0 0 .5px var(--sep);z-index:8}
-.flipbtn,.cta{height:52px;border-radius:26px;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .25s,color .25s,transform .2s var(--ease),box-shadow .25s}
-.flipbtn svg,.cta svg{width:20px;height:20px;flex:none}
-.flipbtn{flex:1;background:var(--fill);color:var(--label)}
-.flipbtn svg{color:var(--tint);transition:transform .6s var(--ease)}
-.cta{flex:1.2;background:var(--tint);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--tint) 40%,transparent)}
-.flipbtn:active,.cta:active{transform:scale(.96)}
-.bar.onback .flipbtn svg{transform:rotate(180deg)}
-.cta .ic-check{display:none}
-body.edit .cta{background:var(--green);box-shadow:0 4px 14px color-mix(in srgb,var(--green) 40%,transparent)}
-body.edit .cta .ic-pencil{display:none}
-body.edit .cta .ic-check{display:block}
-.cta.nudge{animation:shake .6s}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 
 /* campi toccabili in modalità Modifica */
@@ -102,6 +91,7 @@ body.edit .cta .ic-check{display:block}
 body.edit .photo::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border:3px solid var(--tint);animation:glowb 1.6s ease-in-out infinite}
 body.edit .ed:not(.photo){outline:3px solid var(--tint);outline-offset:-3px;border-radius:2mm;animation:glowo 1.6s ease-in-out infinite}
 .ed:active{opacity:.6}
+.from.ed:empty::before{content:attr(data-ph);color:transparent}
 body.edit .ed:empty::before{content:attr(data-ph);color:#a39d92}
 @keyframes glowb{0%,100%{border-color:var(--tint)}50%{border-color:transparent}}
 @keyframes glowo{0%,100%{outline-color:var(--tint)}50%{outline-color:transparent}}
@@ -135,7 +125,7 @@ body.edit .ed:empty::before{content:attr(data-ph);color:#a39d92}
 .sb[aria-pressed=true] i{box-shadow:0 0 0 2px #fff}
 
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translate(-50%,-8px);max-width:min(340px,calc(100% - 32px));padding:12px 16px;border-radius:14px;background:rgba(28,28,30,.92);color:#fff;font-size:14px;line-height:1.35;text-align:center;opacity:0;pointer-events:none;z-index:30;transition:opacity .25s,transform .25s var(--ease)}
-.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;align-items:center;gap:6px;padding:5px 5px 5px 16px;border-radius:22px;background:rgba(28,28,30,.94);color:#fff;font-size:14px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;align-items:center;gap:6px;padding:5px 5px 5px 16px;border-radius:22px;background:rgba(28,28,30,.94);color:#fff;font-size:14px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .upd[hidden]{display:none}
 .upd button{height:34px;padding:0 14px;border-radius:17px;background:#0a84ff;color:#fff;font-weight:600;font-size:14px}
 .upd #updX{background:transparent;padding:0 10px;font-size:20px;opacity:.7}
@@ -151,6 +141,9 @@ body.edit .ed:empty::before{content:attr(data-ph);color:#a39d92}
 @keyframes dn{from{transform:translateY(-24px);opacity:0}}
 .fbody{width:100%}
 body.kbopen .xtra{display:none}
+.pvt{display:none;margin-top:10px;padding:3mm;border-radius:3mm;background:#fbf8f1;color:#2a2a2a;font-family:"IBM Plex Sans",system-ui,sans-serif;text-align:left}
+body.kbopen .pvt{display:block}
+body.kbopen.fcode .arena{visibility:hidden}
 body.forming .hl{display:none}
 body.forming .arena{padding-top:0}
 .sheetbg.tp{background:rgba(0,0,0,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -207,14 +200,14 @@ body.forming .arena{padding-top:0}
 .tip{font-size:7pt;font-weight:500;color:#555;margin:0}
 .how{width:100%;text-align:center;margin-top:.5mm;padding:.8mm 0}
 .how.empty{display:none}
-body.edit .how.empty{display:block}
+.how.ed.empty{display:block}
 .how.empty .steps b,.how.empty .steps span{display:none}
-body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
+.how.ed.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
 .steps{font-size:7.5pt;line-height:1.3;color:#333;font-weight:500}
 .steps b{display:block;color:var(--ac);font-weight:600}
 .n3 .steps b{display:none}
 .steps .u{display:block;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:6.5pt;color:#555;margin-top:.5mm}
-.from{font-family:"Covered By Your Grace",cursive;font-size:14pt;margin:0;color:#444;line-height:1}
+.from{min-height:14pt;font-family:"Covered By Your Grace",cursive;font-size:14pt;margin:0;color:#444;line-height:1}
 
 @page{size:A4;margin:0}
 @media print{
@@ -224,7 +217,7 @@ body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
   .photo::before{display:none!important}
   .ed{outline:none!important;animation:none!important}
   body.edit .ed:empty::before{content:none!important}
-  body.edit .how.empty{display:none!important}
+  .how.empty{display:none!important}
   .flipper #front,.flipper #back{visibility:visible!important}
   .arena{position:static;display:block}
   .fit{width:auto!important;height:auto!important;animation:none}
@@ -238,7 +231,11 @@ body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
 </style>
 </head>
 <body>
-<header class="appbar noprint"><h1>Pol</h1><div class="abtns"><button type="button" class="pbtn nbtn" id="newBtn" aria-label="Nuova polaroid" title="Nuova polaroid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg></button><button type="button" class="pbtn" id="print" aria-label="Stampa" title="Stampa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg></button></div></header>
+<header class="appbar noprint"><h1>Pol</h1><div class="pill" role="group" aria-label="Azioni">
+    <button type="button" class="pb red" id="newBtn" aria-label="Nuova polaroid" title="Nuova polaroid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" class="pb blue" id="print" aria-label="Stampa o salva" title="Stampa o salva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg></button>
+  </div></header>
 
 <main class="arena" id="arena">
   <div class="fit" id="fit">
@@ -261,10 +258,7 @@ body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
   <div class="hl noprint" id="hl"><span id="hlt"></span><button type="button" class="chip" id="addc" hidden>+ Codice</button></div>
 </main>
 
-<div class="bar noprint" id="bar">
-  <button type="button" class="flipbtn" id="flipBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg><span>Gira</span></button>
-  <button type="button" class="cta" id="cta"><svg class="ic-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="ctaLbl">Modifica</span></button>
-</div>
+<button type="button" class="sr noprint" id="flipBtn">Gira la polaroid</button>
 
 <div class="upd noprint" id="upd" hidden role="status"><span>Aggiornamento disponibile</span><button type="button" id="updGo">Aggiorna</button><button type="button" id="updX" aria-label="Chiudi">×</button></div>
 <div class="toast noprint" id="toast" role="status" aria-live="polite"></div>
@@ -331,23 +325,28 @@ body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
 
   function fit(el,max,min){var s=max;el.style.fontSize=s+'pt';while(s>min&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)){s--;el.style.fontSize=s+'pt'}}
   function updHint(){
-    $('hlt').textContent=(showBack?'Tocca dedica, codici o istruzioni per cambiarli':'Tocca la foto o il titolo per cambiarli')+' · scorri per girare';
+    $('hlt').textContent=(showBack?'Tocca dedica, codici o istruzioni':'Tocca foto o titolo')+' \u00B7 trascina per girare';
     $('addc').hidden=!(showBack&&codes.length<3);
   }
-  /* Modifica non serve per toccare: evidenzia soltanto tutto ciò che si può cambiare */
-  function setEdit(b){
-    edit=b; document.body.classList.toggle('edit',b); $('ctaLbl').textContent=b?'Fine':'Modifica';
+  /* i campi toccabili lampeggiano per un attimo: all'avvio, dopo ogni giro e toccando fuori dai campi */
+  var pulseT;
+  function pulse(ms){document.body.classList.add('edit'); clearTimeout(pulseT); pulseT=setTimeout(function(){document.body.classList.remove('edit')},ms||2600)}
+  /* rotazione: un angolo che cresce nella direzione in cui giri (multipli di 180° = fronte/retro) */
+  var rot=0;
+  function setRot(r){
+    rot=r; var f=$('flipper'); f.style.transition=''; f.style.transform='rotateY('+rot+'deg)';
+    showBack=(((Math.round(rot/180)%2)+2)%2)===1; f.classList.toggle('flipped',showBack); updHint();
   }
-  function flip(b){showBack=b; $('flipper').classList.toggle('flipped',b); $('bar').classList.toggle('onback',b); updHint()}
+  function flip(b,dir){if(b!==showBack)rot+=180*(dir||1); setRot(rot)}
   /* layout: la polaroid occupa tutto lo spazio libero */
   function layout(){
-    var W=innerWidth,H=innerHeight,top=60+safe.t,bot=safe.b+96,res=84,minS=.28,fs=$('fsheet');
+    var W=innerWidth,H=innerHeight,top=60+safe.t,bot=safe.b+12,res=84,minS=.28,fs=$('fsheet');
     if(!fs.hidden){
       /* foglio aperto: la carta sta nello spazio libero tra il foglio (in alto) e la tastiera (in basso) */
       var vv=window.visualViewport, off=vv?vv.offsetTop:0, vh=vv?vv.height:H, kb=Math.max(0,H-(off+vh));
       fs.style.transform=off?'translateY('+off+'px)':'';
       top=fs.firstElementChild.getBoundingClientRect().bottom+8;
-      bot=kb>80?kb+8:safe.b+96; res=0; minS=.15;
+      bot=kb>80?kb+8:safe.b+12; res=0; minS=.15;
       document.body.classList.toggle('kbopen',kb>80);
     }else{fs.style.transform=''; document.body.classList.remove('kbopen')}
     var aw=Math.min(W,900)-40, ah=Math.max(60,H-top-bot-res);
@@ -357,36 +356,48 @@ body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
   }
   window.addEventListener('resize',layout);
   if(window.visualViewport){visualViewport.addEventListener('resize',layout);visualViewport.addEventListener('scroll',layout)}
-  $('cta').addEventListener('click',function(){setEdit(!edit)});
-  $('flipBtn').addEventListener('click',function(){flip(!showBack)});
+  $('flipBtn').addEventListener('click',function(){flip(!showBack);setTimeout(pulse,900)});
 
-  /* gioco: la carta si inclina dove la premi e torna a posto con una molla */
-  var tilt=$('tilt'), stage=$('stage'), pressing=false;
+  /* la polaroid si tocca e si trascina: inclina sotto il dito, trascinata di lato gira seguendo il dito */
+  var tilt=$('tilt'), stage=$('stage'), fl=$('flipper'), gs=null, swiped=false;
   function tl(e){
-    var r=$('flipper').getBoundingClientRect(), nx=((e.clientX-r.left)/r.width-.5)*2, ny=((e.clientY-r.top)/r.height-.5)*2;
+    var r=fl.getBoundingClientRect(), nx=((e.clientX-r.left)/r.width-.5)*2, ny=((e.clientY-r.top)/r.height-.5)*2;
     nx=Math.max(-1,Math.min(1,nx)); ny=Math.max(-1,Math.min(1,ny));
     tilt.style.transition='transform .08s'; tilt.style.transform='perspective(900px) rotateX('+(-ny*7)+'deg) rotateY('+(nx*7)+'deg) scale(.985)';
   }
-  function tr(){pressing=false;tilt.style.transition='';tilt.style.transform=''}
-  stage.addEventListener('pointerdown',function(e){if(e.pointerType==='touch')return;pressing=true;tl(e)});
-  stage.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;if(pressing||e.pointerType==='mouse')tl(e)});
-  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){stage.addEventListener(ev,tr)});
-
+  function tr(){tilt.style.transition='';tilt.style.transform=''}
   function bind(el,f){
     el.addEventListener('click',f);
     el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}});
   }
-
-  /* scorrere col dito sulla carta la gira */
-  var sw=null, swiped=false;
-  stage.addEventListener('pointerdown',function(e){if(e.pointerType==='touch'&&e.isPrimary)sw={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId}});
-  stage.addEventListener('pointerup',function(e){
-    if(!sw||e.pointerId!==sw.id)return;
-    var dx=e.clientX-sw.x, dy=e.clientY-sw.y, ok=Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-sw.t<800;
-    sw=null; if(ok){flip(!showBack); swiped=true; setTimeout(function(){swiped=false},400)}
+  stage.addEventListener('pointerdown',function(e){
+    if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
+    gs={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false,a:0,lx:e.clientX,lt:Date.now(),v:0,w:fl.getBoundingClientRect().width||300};
+    tl(e);
   });
-  stage.addEventListener('pointercancel',function(){sw=null});
+  stage.addEventListener('pointermove',function(e){
+    if(!gs||e.pointerId!==gs.id){if(e.pointerType==='mouse'&&!gs)tl(e);return}
+    var dx=e.clientX-gs.x, dy=e.clientY-gs.y;
+    if(!gs.drag&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){gs.drag=true; try{stage.setPointerCapture(e.pointerId)}catch(x){} tr(); fl.style.transition='none'}
+    if(gs.drag){
+      var now=Date.now(); if(now>gs.lt){gs.v=(e.clientX-gs.lx)/(now-gs.lt)} gs.lx=e.clientX; gs.lt=now;
+      gs.a=Math.max(-180,Math.min(180,dx/gs.w*180));
+      fl.style.transform='rotateY('+(rot+gs.a)+'deg)';
+    }else tl(e);
+  });
+  function endG(e){
+    if(!gs||e.pointerId!==gs.id)return; var G=gs; gs=null; tr();
+    if(!G.drag)return;
+    var flick=Math.abs(G.v)>.5&&Date.now()-G.lt<150&&Math.abs(G.a)>12;
+    var dir=flick?(G.v>0?1:-1):(G.a>0?1:-1), done=(Math.abs(G.a)>60||flick)?dir:0;
+    setRot(rot+done*180);
+    swiped=true; setTimeout(function(){swiped=false},400);
+    if(done)setTimeout(pulse,900);
+  }
+  stage.addEventListener('pointerup',endG); stage.addEventListener('pointercancel',endG);
+  stage.addEventListener('pointerleave',function(){if(!gs||!gs.drag)tr()});
   stage.addEventListener('click',function(e){if(swiped){e.stopPropagation();e.preventDefault()}},true);
+  $('arena').addEventListener('click',function(e){if(!e.target.closest('.ed')&&!e.target.closest('button'))pulse()});
 
   /* foto: posizione e zoom in unità del riquadro */
   function dims(st){return st.r>=1?{w:st.r,h:1}:{w:1,h:1/st.r}}
@@ -489,18 +500,23 @@ body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
     var u=B.url.trim(), c=(code||'').trim();
     return STEAM.test(u)&&c?u.split('?')[0]+'?key='+encodeURIComponent(c):c;
   }
+  function mkTk(c,cq){
+    var sv=(cq&&c.v&&c.v.trim())?makeQr(payload(c.v)):'';
+    var d=document.createElement('div'); d.className='tk'+(sv?'':' noqr');
+    var tx=document.createElement('div'); tx.className='tx';
+    if(c.l){var s=document.createElement('small'); s.textContent=c.l; tx.appendChild(s)}
+    var v=document.createElement('div'); v.className='val'; v.textContent=c.v||'\u2014'; tx.appendChild(v);
+    d.appendChild(tx);
+    if(sv){var qq=document.createElement('div'); qq.className='qq'; qq.innerHTML=sv; d.appendChild(qq)}
+    return d;
+  }
+  var pvFn=null;
   function drawBack(){
     var box=$('codesOut'); box.innerHTML='';
     var n=codes.length, b=$('back'), cq=B.qr;
     codes.forEach(function(c,i){
-      var sv=(cq&&c.v&&c.v.trim())?makeQr(payload(c.v)):'';
-      var d=document.createElement('div'); d.className='tk ed'+(sv?'':' noqr'); d.setAttribute('role','button'); d.tabIndex=0;
+      var d=mkTk(c,cq); d.classList.add('ed'); d.setAttribute('role','button'); d.tabIndex=0;
       d.setAttribute('aria-label','Codice '+(i+1)+': tocca per modificare');
-      var tx=document.createElement('div'); tx.className='tx';
-      if(c.l){var s=document.createElement('small'); s.textContent=c.l; tx.appendChild(s)}
-      var v=document.createElement('div'); v.className='val'; v.textContent=c.v||'—'; tx.appendChild(v);
-      d.appendChild(tx);
-      if(sv){var qq=document.createElement('div'); qq.className='qq'; qq.innerHTML=sv; d.appendChild(qq)}
       bind(d,function(){openForm('code',i)});
       box.appendChild(d);
     });
@@ -520,7 +536,7 @@ body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
     $('whereOut').textContent=B.where;
     $('fromOut').textContent=B.from?('— '+B.from):'';
     $('back').style.setProperty('--ac',P[B.plat].c);
-    drawBack(); fit($('capOut'),26,11); fit($('noteOut'),codes.length>2?20:26,14); save();
+    drawBack(); if(pvFn)pvFn(); fit($('capOut'),26,11); fit($('noteOut'),codes.length>2?20:26,14); save();
   }
   /* formato dei codici per piattaforma: trattini automatici, maiuscole, controllo della lunghezza */
   var ALN=/[^A-Za-z0-9]/g;
@@ -585,7 +601,7 @@ body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
   function note(txt){var p=document.createElement('p'); p.className='ff'; p.textContent=txt; return p}
   function xnote(txt){var p=note(txt); p.classList.add('xtra'); return p}
   function openForm(kind,idx){
-    fSnap=JSON.stringify({B:B,codes:codes,T:TITLE});
+    fSnap=JSON.stringify({B:B,codes:codes,T:TITLE}); pvFn=null;
     var fb=$('fbody'), g=document.createElement('div'), first=null; fb.innerHTML=''; g.className='group';
     if(kind==='cap'){
       $('ftt').textContent='Titolo';
@@ -616,10 +632,17 @@ body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
       var upd=function(v){var r=codeInfo(v,k); st.textContent=r.msg; st.className='ff'+(r.ok&&r.msg?' ok':'')};
       var ci=fld(g,'Codice',function(){return codes[idx].v},function(v){codes[idx].v=v},{mono:true,caps:true,ph:sample(k),fmt:function(v){return fmtCode(v,k)},ext:function(t){return extractCode(t,k)},on:upd});
       fb.appendChild(g); fb.appendChild(st);
+      /* con la tastiera aperta la carta non entra: il tagliando che stai scrivendo si vede qui, grande */
+      var pvt=document.createElement('div'); pvt.className='pvt'; fb.appendChild(pvt);
+      pvFn=function(){
+        pvt.innerHTML=''; pvt.style.setProperty('--ac',P[B.plat].c); pvt.style.setProperty('--qs','20mm'); pvt.style.setProperty('--kf','11pt');
+        if(codes[idx])pvt.appendChild(mkTk(codes[idx],B.qr));
+      };
+      pvFn(); first=null;
       if(codes[idx].v&&!isSample(codes[idx].v))upd(codes[idx].v); else if(P[k].f)upd('');
       if(isSample(codes[idx].v||'')){ci.value=''; codes[idx].v=''; sync(); upd('')}
       if(navigator.clipboard&&navigator.clipboard.readText){
-        var gp=document.createElement('div'); gp.className='group'; gp.style.marginTop='10px';
+        var gp=document.createElement('div'); gp.className='group xtra'; gp.style.marginTop='10px';
         var pb2=document.createElement('button'); pb2.type='button'; pb2.className='row'; pb2.style.cssText='justify-content:center;color:var(--tint);font-weight:600'; pb2.textContent='Incolla dagli appunti';
         pb2.addEventListener('click',function(){
           navigator.clipboard.readText().then(function(t){
@@ -629,13 +652,13 @@ body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
         });
         gp.appendChild(pb2); fb.appendChild(gp);
       }
-      var g2=document.createElement('div'); g2.className='group';
+      var g2=document.createElement('div'); g2.className='group xtra';
       var ql=document.createElement('label'); ql.className='row'; ql.innerHTML='<span>QR in ogni tagliando</span>';
       var cb=document.createElement('input'); cb.type='checkbox'; cb.className='sw'; cb.checked=B.qr;
       cb.addEventListener('change',function(){B.qr=cb.checked;sync()}); ql.appendChild(cb); g2.appendChild(ql); fb.appendChild(g2);
       fb.appendChild(xnote('Il QR contiene solo il codice: si inquadra e si copia. Su Steam apre direttamente il riscatto.'));
       if(codes.length>1){
-        var g3=document.createElement('div'); g3.className='group'; var rm=document.createElement('button'); rm.type='button'; rm.className='row danger'; rm.textContent='Rimuovi codice';
+        var g3=document.createElement('div'); g3.className='group xtra'; var rm=document.createElement('button'); rm.type='button'; rm.className='row danger'; rm.textContent='Rimuovi codice';
         rm.addEventListener('click',function(){codes.splice(idx,1);closeForm(true);sync()}); g3.appendChild(rm); fb.appendChild(g3);
       }
     }else if(kind==='how'){
@@ -644,13 +667,14 @@ body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
       fld(g,'Link',function(){return B.url},function(v){B.url=v},{max:120,st:true,url:true}); fb.appendChild(g);
       fb.appendChild(xnote('Per stampare: A4, scala 100%, senza intestazioni e piè di pagina. Prova a scansionare i QR dalla stampa prima delle copie definitive.'));
     }
-    $('fsheet').hidden=false; document.body.style.overflow='hidden'; document.body.classList.add('forming');
+    $('fsheet').hidden=false; document.body.style.overflow='hidden'; document.body.classList.add('forming'); document.body.classList.toggle('fcode',kind==='code');
     layout(); setTimeout(layout,350);
     if(first){first.focus(); if(kind==='cap')first.select()}
   }
   function closeForm(ok){
+    pvFn=null;
     if(!ok){var o=JSON.parse(fSnap); B=o.B; codes=o.codes; TITLE=o.T; sync()}
-    $('fsheet').hidden=true; document.body.style.overflow=''; document.body.classList.remove('forming');
+    $('fsheet').hidden=true; document.body.style.overflow=''; document.body.classList.remove('forming','fcode');
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
     layout(); updHint();
   }
@@ -670,29 +694,11 @@ body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
   /* stampa */
   var toastT;
   function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},5000)}
-  /* su iPhone/iPad window.print() della pagina principale spesso non fa nulla (modalità desktop, app salvata nella Home):
-     si apre una pagina a parte con solo le due facce e un tasto Stampa vero */
-  function printDoc(){
-    var w=window.open('','_blank'); if(!w)return false;
-    var extra='html,body{height:auto;overflow:auto;background:#fff;margin:0}'
-      +'.pbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#f2f2f7;font:14px/1.3 -apple-system,system-ui,sans-serif;color:#3c3c43}'
-      +'.pbar button{flex:none;background:#007aff;color:#fff;border-radius:20px;padding:10px 22px;font-weight:600;font-size:16px}'
-      +'.prow{display:flex;gap:10mm;justify-content:center;padding:10mm 0}'
-      +'.prow .card{position:relative;inset:auto;flex:none;transform:none;backface-visibility:visible;-webkit-backface-visibility:visible;box-shadow:none;outline:.25mm dashed #aaa}'
-      +'.prow .card.back{transform:none}.prow .cap.empty,.prow .ph{visibility:hidden}'
-      +'@media screen and (max-width:760px){.prow{zoom:.5;padding:6mm 0}}'
-      +'@media print{.pbar{display:none}.prow{padding:0;margin-top:25mm;zoom:1}}';
-    var h='<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pol – stampa</title>'
-      +'<style>'+$('css').textContent+extra+'</style></head><body>'
-      +'<div class="pbar"><span>Scegli A4, scala 100%, senza intestazioni.</span><button type="button" onclick="window.print()">Stampa</button></div>'
-      +'<div class="prow">'+$('front').outerHTML+$('back').outerHTML+'</div>'
-      +'<script>if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(function(){try{window.print()}catch(e){}},300)})<\/script></bo'+'dy></html>';
-    w.document.open(); w.document.write(h); w.document.close(); return true;
-  }
+  /* window.print() funziona su computer e Android; su iPhone/iPad (soprattutto nell'app della Home) non fa nulla:
+     lì si crea un PDF A4 e lo si manda al foglio di condivisione, che ha la voce "Stampa" */
   function doPrint(){
     closeP();
-    if(IOS&&printDoc())return;
-    try{window.print()}catch(e){toast('Stampa non disponibile: apri la pagina in Safari e usa Condividi › Stampa.')}
+    try{window.print()}catch(e){toast('Stampa non disponibile: salva il PDF e stampalo da lì.')}
   }
 
   /* immagine per la stampa: si disegna su canvas leggendo la geometria che il browser ha già calcolato,
@@ -808,9 +814,38 @@ body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
       },'image/png');
     });
   }
-  function saveBlob(blob,name){
+  /* PDF A4 con un'unica immagine JPEG a pagina intera (300 dpi): misura reale garantita */
+  function makePdf(j,w,h){
+    var parts=[], off=0, xr=[];
+    function add(x){var u=typeof x==='string'?new TextEncoder().encode(x):x; parts.push(u); off+=u.length}
+    function obj(n,b){xr[n]=off; add(n+' 0 obj\n'+b+'\nendobj\n')}
+    add('%PDF-1.4\n');
+    obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+    xr[4]=off; add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+j.length+' >>\nstream\n'); add(j); add('\nendstream\nendobj\n');
+    var c='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+    obj(5,'<< /Length '+c.length+' >>\nstream\n'+c+'\nendstream');
+    var xo=off, x='xref\n0 6\n0000000000 65535 f \n';
+    for(var i=1;i<=5;i++)x+=('0000000000'+xr[i]).slice(-10)+' 00000 n \n';
+    add(x+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xo+'\n%%EOF');
+    return new Blob(parts,{type:'application/pdf'});
+  }
+  function toPdf(cv){
+    return new Promise(function(ok,ko){
+      var w=cv.width, h=cv.height;
+      cv.toBlob(function(b){
+        if(!b){ko(new Error('jpg'));return}
+        var rd=new FileReader();
+        rd.onload=function(){try{ok({pdf:makePdf(new Uint8Array(rd.result),w,h),prev:b})}catch(e){ko(e)}; cv.width=cv.height=0};
+        rd.onerror=function(){ko(new Error('rd'))};
+        rd.readAsArrayBuffer(b);
+      },'image/jpeg',.95);
+    });
+  }
+  function saveBlob(blob,name,type){
     function dl(){var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
-    var f=null; try{f=new File([blob],name,{type:'image/png'})}catch(e){}
+    var f=null; try{f=new File([blob],name,{type:type||'image/png'})}catch(e){}
     if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(e){if(!e||e.name!=='AbortError')dl()})}else dl();
   }
 
@@ -827,15 +862,19 @@ body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
     var bad=[]; codes.forEach(function(c,i){var r=codeInfo(c.v||'',B.plat); if(!r.ok)bad.push((codes.length>1?'Codice '+(i+1)+': ':'')+r.msg.split('. ')[0].replace(/\.$/,''))});
     if(bad.length){var wn=note('⚠︎ '+bad.join(' · ')); wn.className='ff warn'; wn.style.margin='0 0 10px'; pb.appendChild(wn)}
     var g=document.createElement('div'); g.className='group';
-    g.appendChild(opt('Salva immagine per la stampa','Foglio A4 con fronte e retro affiancati · 300 dpi',function(){exportImgs('sheet')}));
-    g.appendChild(opt('Salva fronte e retro separati','Due immagini alla massima qualità · 600 dpi',function(){exportImgs('faces')}));
-    g.appendChild(opt('Stampa subito','Apre la stampa del dispositivo',doPrint));
+    g.appendChild(opt('Stampa o salva PDF (A4)',IOS?'Si apre la condivisione: scegli \u201cStampa\u201d o \u201cSalva su File\u201d':'Foglio A4 con fronte e retro affiancati, in scala reale',function(){exportImgs('pdf')}));
+    g.appendChild(opt('Salva immagine A4','PNG con fronte e retro affiancati · 300 dpi',function(){exportImgs('sheet')}));
+    g.appendChild(opt('Salva fronte e retro separati','Due PNG alla massima qualità · 600 dpi',function(){exportImgs('faces')}));
+    if(!IOS)g.appendChild(opt('Stampa subito','Apre la stampa del dispositivo',doPrint));
     pb.appendChild(g);
   }
   function exportImgs(mode){
     var pb=$('pbody'); pb.innerHTML=''; var w=document.createElement('p'); w.className='ff'; w.style.textAlign='center'; w.textContent='Preparo l’immagine…'; pb.appendChild(w);
     var res=[];
     loadFonts().then(function(){return S.ok?loadImg(S.src):null}).then(function(img){
+      if(mode==='pdf'){
+        return new Promise(function(r){setTimeout(r,30)}).then(function(){return toPdf(renderSheet(300,img))}).then(function(o){res.push({n:'pol-A4.pdf',b:o.pdf,prev:o.prev,t:'application/pdf'})});
+      }
       var jobs=mode==='sheet'?[['pol-foglio-A4-300dpi.png',300,function(){return renderSheet(300,img)}]]
         :[['pol-fronte-600dpi.png',600,function(){return renderFace('front',600,img)}],['pol-retro-600dpi.png',600,function(){return renderFace('back',600,img)}]];
       return jobs.reduce(function(p,j){
@@ -846,12 +885,12 @@ body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
   function showResults(res){
     var pb=$('pbody'); pb.innerHTML=''; $('ptt').textContent='Pronto';
     res.forEach(function(r){
-      var u=URL.createObjectURL(r.b); urls.push(u);
+      var u=URL.createObjectURL(r.prev||r.b); urls.push(u);
       var im=new Image(); im.className='pv'; im.alt='Anteprima '+r.n; im.src=u; pb.appendChild(im);
-      var b=document.createElement('button'); b.type='button'; b.className='bigbtn'; b.textContent=res.length>1?('Salva '+(r.n.indexOf('fronte')>0?'fronte':'retro')):'Salva immagine';
-      b.addEventListener('click',function(){saveBlob(r.b,r.n)}); pb.appendChild(b);
+      var b=document.createElement('button'); b.type='button'; b.className='bigbtn'; b.textContent=r.t?(IOS?'Stampa o salva PDF':'Salva PDF'):res.length>1?('Salva '+(r.n.indexOf('fronte')>0?'fronte':'retro')):'Salva immagine';
+      b.addEventListener('click',function(){saveBlob(r.b,r.n,r.t)}); pb.appendChild(b);
     });
-    pb.appendChild(note('Su iPhone scegli “Salva immagine” per metterla in Foto. Quando stampi, usa dimensioni reali (100%, senza “adatta alla pagina”): l’immagine ha già la misura giusta.'));
+    pb.appendChild(note(res[0].t?(IOS?'Nel foglio di condivisione scegli “Stampa”: il foglio A4 è già in scala reale (100%).':'Stampa il PDF in scala reale (100%, senza “adatta alla pagina”).'):'Su iPhone scegli “Salva immagine” per metterla in Foto. Quando stampi, usa dimensioni reali (100%, senza “adatta alla pagina”): l’immagine ha già la misura giusta.'));
     var back=document.createElement('div'); back.className='group'; back.style.marginTop='10px';
     var bk=document.createElement('button'); bk.type='button'; bk.className='row'; bk.style.justifyContent='center'; bk.textContent='Indietro'; bk.addEventListener('click',showOpts); back.appendChild(bk); pb.appendChild(back);
   }
@@ -865,7 +904,7 @@ body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
     codes=[{l:'Codice',v:sample('psn')}]; TITLE='Il tuo nuovo gioco'; S={ok:false,src:'',r:1,x:0,y:0,z:1};
     $('photo').innerHTML='<div class="ph"><span class="plus" aria-hidden="true">+</span><span>Aggiungi copertina</span></div>';
     try{localStorage.removeItem(KEY)}catch(e){}
-    applyPreset('psn'); flip(false); setEdit(false); closeP(); toast('Nuova polaroid pronta.');
+    applyPreset('psn'); flip(false); pulse(); closeP(); toast('Nuova polaroid pronta.');
   }
   $('newBtn').addEventListener('click',function(){
     $('ptt').textContent='Nuova polaroid'; var pb=$('pbody'); pb.innerHTML='';
@@ -893,7 +932,9 @@ body.edit .how.empty .steps::after{content:"Aggiungi istruzioni";color:#a39d92}
     navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)showUpd()});
   }
   if(load())sync(); else applyPreset('psn');
-  layout(); flip(false); setEdit(false);
+  layout(); flip(false);
+  setTimeout(pulse,1300);
+  try{if(!localStorage.getItem('pol-hint')){localStorage.setItem('pol-hint','1'); setTimeout(function(){if(!gs){fl.style.transform='rotateY(-18deg)'; setTimeout(function(){if(!gs)setRot(rot)},520)}},1700)}}catch(e){}
   requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.add('ready')})});
   if(document.fonts&&document.fonts.ready){document.fonts.ready.then(sync)}
 })();
