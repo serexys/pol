@@ -1,7 +1,7 @@
 {
   "name": "Pol",
   "short_name": "Pol",
-  "description": "Crea una polaroid regalo con i codici di riscatto del tuo videogioco.",
+  "description": "Crea una polaroid regalo da stampare: foto, titolo e sul retro dedica, codici o link con QR, istruzioni.",
   "lang": "it",
   "start_url": "./index.html",
   "scope": "./",
