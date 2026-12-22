@@ -1,6 +1,6 @@
 /* Pol: funziona anche senza rete. Si serve prima la copia salvata e intanto si controlla se c'è una versione nuova:
    se index.html è cambiato, la pagina aperta riceve un messaggio e mostra "Aggiornamento disponibile". */
-var CACHE = 'pol-v8';
+var CACHE = 'pol-v9';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -26,7 +26,7 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   e.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(req, { ignoreSearch: true }).then(function (hit) {
-      var net = fetch(req).then(function (r) {
+      var net = fetch(req, { cache: 'no-cache' }).then(function (r) {
         if (r && r.ok) {
           var copy = r.clone();
           if (hit && isPage(req.url)) {
