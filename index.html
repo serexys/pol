@@ -93,12 +93,11 @@ body.edit .fl{animation:none}
 .dig{width:100%;display:flex;flex-direction:column;align-items:center;gap:3mm}
 .cmp .dig{gap:2mm}
 .dig>*{flex-shrink:0}
-.where,.from{position:relative}
-.where::after,.from::after{content:"";position:absolute;inset:-2.5mm -6mm}
+.where{position:relative}
+.where::after{content:"";position:absolute;inset:-2.5mm -6mm}
 body.edit .photo::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border:3px solid var(--tint);animation:glowb 1.6s ease-in-out infinite}
 body.edit .ed:not(.photo){outline:3px solid var(--tint);outline-offset:-3px;border-radius:2mm;animation:glowo 1.6s ease-in-out infinite}
 .ed:active{opacity:.6}
-.from.ed:empty::before{content:attr(data-ph);color:transparent}
 body.edit .ed:empty::before{content:attr(data-ph);color:#a39d92}
 @keyframes glowb{0%,100%{border-color:var(--tint)}50%{border-color:transparent}}
 @keyframes glowo{0%,100%{outline-color:var(--tint)}50%{outline-color:transparent}}
@@ -162,26 +161,52 @@ body.edit .ed:empty::before{content:attr(data-ph);color:#a39d92}
 .zb[aria-pressed=true]{background:var(--tint);color:#fff}
 .zb:disabled{opacity:.3}
 .cs{display:flex;gap:10px}
-/* barra di stile: sempre sopra la tastiera mentre scrivi */
-.sbar{position:fixed;z-index:25;left:50%;transform:translateX(-50%);width:calc(100% - 16px);max-width:504px;display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:16px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 4px 16px rgba(0,0,0,.18),inset 0 0 0 .5px var(--sep)}
+/* barra di stile: sempre sopra la tastiera mentre scrivi. In basso la pillola "Stile" e il cestino; sopra, se aperto, il pannello a tre righe etichettate */
+.sbar{position:fixed;z-index:25;left:50%;transform:translateX(-50%);width:calc(100% - 16px);max-width:504px;display:flex;flex-direction:column;align-items:stretch;padding:6px;border-radius:24px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 8px 28px rgba(0,0,0,.2),0 1px 3px rgba(0,0,0,.08),inset 0 0 0 .5px var(--sep)}
 .sbar[hidden]{display:none}
-.sbar{flex-direction:column;align-items:stretch;gap:6px}
-.sbar .sp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sbar .sp{display:flex;flex-direction:column;padding:0 8px;margin:2px 0 6px;border-bottom:.5px solid var(--sep)}
 .sbar .sp[hidden]{display:none}
-.sbar .sbr{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.sbt{height:34px;padding:0 14px;border-radius:10px;background:var(--fill);color:var(--tint);font-size:15px;font-weight:600;line-height:1;transition:background .2s,color .2s}
-.sbt[aria-expanded=true]{background:var(--tint);color:#fff}
-.sbt.del{color:#ff3b30}
-.sbt[hidden]{display:none}
-.sbar .fr{order:-1;flex:0 0 100%;display:flex;gap:6px}
-.sbar .fb{flex:1;min-width:0;height:30px;border-radius:9px;background:var(--fill);color:var(--label);line-height:1;white-space:nowrap;overflow:hidden;transition:background .2s,color .2s}
+.sbar .sl{display:flex;align-items:center;gap:10px;min-height:46px}
+.sbar .sl+.sl{border-top:.5px solid var(--sep)}
+.sbar .sl>b{flex:none;width:76px;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--label2)}
+.sbar .sl>.zs,.sbar .sl>.fr,.sbar .sl>.cs{flex:1;min-width:0}
+.sbar .zs{display:flex;gap:6px}
+.sbar .zb{flex:1;width:auto;height:34px}
+.sbar .fr{display:flex;gap:6px}
+.sbar .fb{flex:1;min-width:0;height:34px;border-radius:10px;background:var(--fill);color:var(--label);line-height:1;white-space:nowrap;overflow:hidden;transition:background .2s,color .2s}
 .sbar .fb[aria-pressed=true]{background:var(--tint);color:#fff}
 .sbar .fb:disabled{opacity:.3}
-.sbar .zs{flex:none}
-.sbar .vs{flex:none;width:.5px;height:22px;background:var(--sep)}
-.sbar .cs{flex:1;min-width:0;overflow-x:auto;padding:6px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sbar .cs{display:flex;gap:11px;overflow-x:auto;padding:8px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .sbar .cs::-webkit-scrollbar{display:none}
-.sbar .dot{flex:none;width:26px;height:26px}
+.sbar .dot{flex:none;width:28px;height:28px}
+.sbar .sbr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sbt{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 14px 0 12px;border-radius:21px;background:var(--fill);color:var(--label);font-size:15px;font-weight:600;line-height:1;transition:background .2s,color .2s}
+.sbt .aa{font-size:18px;font-weight:700;color:var(--tint);transition:color .2s}
+.sbt .chev{width:12px;height:12px;opacity:.55;transition:transform .2s}
+.sbt[aria-expanded=true]{background:var(--tint);color:#fff}
+.sbt[aria-expanded=true] .aa{color:#fff}
+.sbt[aria-expanded=true] .chev{transform:rotate(180deg);opacity:.9}
+.sbt.del{width:42px;padding:0;background:rgba(255,59,48,.12);color:#ff3b30}
+.sbt.del svg{width:20px;height:20px}
+.sbt.del:active{background:rgba(255,59,48,.24)}
+.sbt[hidden]{display:none}
+.sbar .sbr{gap:6px}
+.sbar .sps{flex:1;min-width:0}
+.sbar .tb{min-height:42px;padding:0 10px;font-size:16px;white-space:nowrap}
+.sbar .tb.b{background:var(--tint);color:#fff;border-radius:21px;padding:0 18px}
+.sbar .tb.b:disabled{opacity:.4}
+body.docked .shead{display:none}
+/* conferma dell'eliminazione: finestra dell'app (il confirm() del browser può essere bloccato, es. in anteprime e app incorporate) */
+.cfm{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.cfm[hidden]{display:none}
+.cfmc{width:min(300px,100%);display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 0 0;border-radius:16px;background:var(--panel);color:var(--label);box-shadow:0 12px 40px rgba(0,0,0,.35);overflow:hidden;text-align:center}
+.cfmc b{font-size:17px;font-weight:600;padding:0 16px}
+.cfmc span{font-size:13px;color:var(--label2);padding:0 16px 16px}
+.cfmb{display:flex;width:100%;border-top:.5px solid var(--sep)}
+.cfmb button{flex:1;min-height:48px;font-size:17px;color:var(--tint)}
+.cfmb button+button{border-left:.5px solid var(--sep);font-weight:600}
+.cfmb button.red{color:#ff3b30}
+@media(max-width:380px){.sbt .chev{display:none}.sbt{padding:0 12px}.sbar .tb{padding:0 8px}.sbar .tb.b{padding:0 14px}}
 .dot{width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px var(--sep);position:relative}
 .dot.auto{background:linear-gradient(135deg,#fff 45%,#d33 45%,#d33 55%,#fff 55%)}
 .dot[aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--tint)}
@@ -195,18 +220,17 @@ body.kbopen .sheetbg.tp .fbody{flex:1 1 auto;min-height:0;overflow-y:auto;overfl
 .stg{margin-top:4px;padding:3mm;border-radius:3mm;background:#fbf8f1;color:#2a2a2a;font-family:"IBM Plex Sans",system-ui,sans-serif;display:flex;justify-content:center}
 .stg .pvin{text-align:center}
 .stg [hidden]{display:none!important}
-.stg .where::after,.stg .from::after{display:none}
+.stg .where::after{display:none}
 .stg .where{width:100%;box-sizing:border-box}
-.stg .from{display:flex;justify-content:center;align-items:baseline;gap:.5ch}
 .inl{display:block;width:100%;margin:0;padding:0;border:0;border-radius:0;outline:0;background:transparent;-webkit-appearance:none;appearance:none;resize:none;overflow:hidden;white-space:pre-wrap;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;line-height:inherit;box-shadow:inset 0 -1px 0 rgba(0,0,0,.2)}
 .inl:focus{box-shadow:inset 0 -2px 0 var(--tint)}
-/* colore per parola: il testo colorato sta in un livello sotto il campo, che resta trasparente (si vede solo cursore e selezione) */
-.rw{position:relative;width:100%}
-.rw .ov{position:absolute;left:0;top:0;right:0;pointer-events:none;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;line-height:inherit}
-.rw .inl.rich{position:relative;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--tc,#262626);overflow-wrap:anywhere;word-break:break-word}
-.rw .inl.rich::placeholder{-webkit-text-fill-color:#a39d92;color:#a39d92}
+.inl.rich{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;cursor:text;overflow-wrap:anywhere;word-break:break-word;caret-color:var(--tc,#262626);min-height:1.15em;box-shadow:inset 0 -1px 0 rgba(0,0,0,.2)}
+.inl.rich[data-empty="1"]::before{content:attr(data-ph);color:#a39d92;pointer-events:none;position:absolute;left:0;right:0;text-align:center}
+.inl.rich{position:relative}
+/* formattazione per parola: un tratto ha la dimensione e il carattere suoi (variabili --z, --ff, --fm sull'elemento) */
+.txt.hand .rs{font-size:calc(17pt*var(--z,1)*var(--fm,1));font-family:var(--ff,"Covered By Your Grace","Bradley Hand",cursive)}
+.inl.rich .rs{font-size:calc(17pt*var(--z,1)*var(--fm,1))}
 .inl::placeholder{color:#a39d92;font-weight:400;text-transform:none}
-.stg .from .inl{width:auto}
 .stg .tk{text-align:left}
 .stg .tx{position:relative}
 .stg{position:relative}
@@ -235,7 +259,7 @@ body.forming .arena{padding-top:0}
 .opt.dcard b{font-size:17px}
 .dcard .pl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .dcard .pl i{font-style:normal;font-size:12px;font-weight:600;color:#fff;background:var(--c);border-radius:10px;padding:2px 9px}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .tiles .opt{padding:14px 4px 12px;min-height:92px}
 
 .pv{display:block;width:100%;max-width:300px;margin:4px auto 10px;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.22);background:#fff}
@@ -274,7 +298,7 @@ body.forming .arena{padding-top:0}
 .back.cmp{padding:6mm;gap:2mm}
 .back>*{flex-shrink:0;max-width:100%;box-sizing:border-box}
 /* parole lunghe senza spazi: vanno a capo invece di uscire dalla carta (e allargare la pagina su iPhone) */
-.where,.steps,.txt,.from,.tip,.steps .u,.cap{overflow-wrap:anywhere;word-break:break-word}
+.where,.steps,.txt,.tip,.steps .u,.cap{overflow-wrap:anywhere;word-break:break-word}
 /* punti "+" tra i blocchi: si vedono e si toccano solo quando i campi lampeggiano */
 .ins{position:absolute;left:50%;margin-left:-9px;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:rgba(0,122,255,.2);background:color-mix(in srgb,var(--tint) 20%,#fbf8f1);box-shadow:0 0 0 1.5px var(--tint);color:var(--tint);font:600 15px/18px var(--ui);text-align:center;z-index:4;opacity:0;pointer-events:none;transition:opacity .2s;cursor:pointer}
 body.edit .ins{opacity:1;pointer-events:auto}
@@ -307,7 +331,6 @@ body.edit .ins{opacity:1;pointer-events:auto}
 .txt b{display:block;color:var(--tc,var(--ac));font-weight:600}
 .txt.hand{font-family:var(--ff,"Covered By Your Grace","Bradley Hand",cursive);font-size:calc(17pt*var(--z,1)*var(--fm,1));line-height:1.15;font-weight:400;color:var(--tc,#262626)}
 .txt.hand b{font-weight:400}
-.from{min-height:calc(14pt*var(--z,1)*var(--fm,1));font-family:var(--ff,"Covered By Your Grace",cursive);font-size:calc(14pt*var(--z,1)*var(--fm,1));margin:0;color:var(--tc,#444);line-height:1}
 
 @page{size:A4;margin:0}
 @media print{
@@ -382,6 +405,14 @@ body.edit .ins{opacity:1;pointer-events:auto}
 </div>
 
 <div class="sbar noprint" id="sbar" hidden role="toolbar" aria-label="Stile del testo"></div>
+
+<div class="cfm noprint" id="cfm" hidden>
+  <div class="cfmc" role="alertdialog" aria-modal="true" aria-labelledby="cfmT">
+    <b id="cfmT">Eliminare questo blocco?</b>
+    <span>Non si può annullare.</span>
+    <div class="cfmb"><button type="button" id="cfmNo">Annulla</button><button type="button" id="cfmOk" class="red">Elimina</button></div>
+  </div>
+</div>
 
 <div class="sheetbg tp noprint" id="fsheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ftt">
@@ -611,8 +642,8 @@ body.edit .ins{opacity:1;pointer-events:auto}
   /* Modello salvato (pol-v2): {v:2, theme:{k,plat}, T, S, blocks:[...]}; in memoria BL e TH.
      Il retro è una lista ordinata di blocchi con id stabile:
      head {v} riga "Riscatta su…" del contenuto digitale · code {l,v,f,qr,d?} codice o link con QR (f = formato, 'alt' = libero; d = parte del "contenuto digitale": segue la piattaforma)
-     how {steps,url} istruzioni · text {h,v} testo libero · sign {v} firma. */
-  var KEY='pol-v2', KEY1='pol-v1', saveT, bid=0, TYPES={dig:1,code:1,text:1,sign:1};
+     how {steps,url} istruzioni · text {v,r?} testo libero. */
+  var KEY='pol-v2', KEY1='pol-v1', saveT, bid=0, TYPES={dig:1,code:1,text:1};
   function uid(){return 'b'+Date.now().toString(36)+(++bid)}
   function str(x){return typeof x==='string'?x:''}
   /* vecchio formato a tre pezzi (head + code con d + how) -> un solo blocco "dig"; gli altri codici restano generici */
@@ -633,8 +664,7 @@ body.edit .ins{opacity:1;pointer-events:auto}
       if(b&&b.t==='note')b={id:b.id,t:'text',v:b.v,z:b.z,c:b.c};   /* vecchia "dedica": ora è un Testo a mano libera */
       if(!b||typeof b!=='object'||!TYPES[b.t])return;
       var x={id:str(b.id)||uid(),t:b.t};
-      if(b.t==='sign')x.v=str(b.v);
-      else if(b.t==='code'){x.l=str(b.l); x.v=str(b.v); x.qr=b.qr!==false}
+      if(b.t==='code'){x.l=str(b.l); x.v=str(b.v); x.qr=b.qr!==false}
       else if(b.t==='dig'){x.k=P[b.k]?b.k:'psn'; x.h=str(b.h); x.cs=(Array.isArray(b.cs)?b.cs:[b.v]).slice(0,MAXC).map(str); if(!x.cs.length)x.cs=['']; x.qr=b.qr!==false; x.i=!!b.i; x.steps=str(b.steps); x.url=str(b.url)}
       else{var hh=str(b.h), vv=str(b.v); x.v=hh&&vv?hh+'\n'+vv:hh+vv; if(b.t==='text'){var rr=cleanRuns(b.r,x.v.length); if(rr.length)x.r=rr}}   /* il vecchio titolo del testo diventa la prima riga; r = colore per parola */
       if(b.t!=='dig'&&b.t!=='code'&&b.fn&&b.fn!=='hand'&&FONTS[b.fn])x.fn=b.fn;
@@ -646,7 +676,6 @@ body.edit .ins{opacity:1;pointer-events:auto}
   }
   /* un blocco senza contenuto non ha motivo di restare (i codici sì: si compilano dopo) */
   function isEmpty(b){
-    if(b.t==='sign')return !b.v.trim();
     if(b.t==='text')return !b.v.trim();
     return false;
   }
@@ -655,7 +684,7 @@ body.edit .ins{opacity:1;pointer-events:auto}
     if(!o||!o.B||!P[o.B.plat])return null;
     var b=o.B, a=[{t:'text',h:'',v:b.note},{t:'head',v:b.where}];
     (Array.isArray(o.codes)?o.codes:[]).slice(0,3).forEach(function(c){a.push({t:'code',l:c&&c.l,v:c&&c.v,f:b.plat,qr:b.qr!==false})});
-    a.push({t:'how',steps:b.steps,url:b.url},{t:'sign',v:b.from});
+    a.push({t:'how',steps:b.steps,url:b.url});
     a=clean(a).filter(function(x){return !isEmpty(x)});
     return{v:2,theme:{k:'game',plat:b.plat},T:o.T,S:o.S,blocks:a};
   }
@@ -786,40 +815,60 @@ body.edit .ins{opacity:1;pointer-events:auto}
   /* applica a un blocco la sua dimensione (--z) e il suo colore (--tc) */
   function fontVars(k,el){var o=FONTS[k]; if(o&&k!=='hand'){el.style.setProperty('--ff',o.f); el.style.setProperty('--fm',o.m)}}
   function dress(x,el){var f=ZF[zi(x)]; if(f!==1)el.style.setProperty('--z',f); fontVars(x.fn,el); if(x.c&&COL[x.c])el.style.setProperty('--tc',COL[x.c])}
-  /* colore per parola (solo blocchi Testo): `r` = tratti colorati [inizio, fine, nome colore] sulle posizioni di `v`; il resto del testo ha il colore del blocco (`c`).
-     Si lavora con una mappa "un colore per carattere" (il testo è corto: max 200 caratteri) e si rifanno i tratti uniti */
+  /* formattazione per parola (solo blocchi Testo): `r` = tratti [inizio, fine, colore, dimensione, carattere] sulle posizioni di `v`.
+     colore = nome ('' = quello del blocco), dimensione = gradino 0-3 (omessa/-1 = quella del blocco), carattere = chiave di FONTS ('' = quello del blocco).
+     Il vecchio formato [inizio, fine, 'colore'] resta valido. Si lavora con una mappa "un attributo per carattere" (testo corto: max 200 caratteri) */
+  function atOk(c,z,f){c=COL[c]?c:''; z=(typeof z==='number'&&z>=0&&z<=3)?Math.floor(z):-1; f=FONTS[f]?f:''; return (c||z>=0||f)?[c,z,f]:null}
+  function atKey(a){return a?a[0]+'|'+a[1]+'|'+a[2]:''}
   function runsToMap(r,n){
-    var m=[],i,k; for(i=0;i<n;i++)m.push('');
+    var m=[],i,k; for(i=0;i<n;i++)m.push(null);
     (Array.isArray(r)?r:[]).forEach(function(q){
-      if(!Array.isArray(q)||typeof q[0]!=='number'||typeof q[1]!=='number'||!COL[q[2]])return;
-      for(k=Math.max(0,Math.floor(q[0]));k<Math.min(n,Math.floor(q[1]));k++)m[k]=q[2];
+      if(!Array.isArray(q)||typeof q[0]!=='number'||typeof q[1]!=='number')return;
+      var a=atOk(q[2],q[3],q[4]); if(!a)return;
+      for(k=Math.max(0,Math.floor(q[0]));k<Math.min(n,Math.floor(q[1]));k++)m[k]=a;
     });
     return m;
   }
   function mapToRuns(m){
-    var out=[],i=0,j; while(i<m.length){if(!m[i]){i++;continue} j=i; while(j<m.length&&m[j]===m[i])j++; out.push([i,j,m[i]]); i=j}
+    var out=[],i=0,j,a; while(i<m.length){
+      if(!m[i]){i++;continue} a=m[i]; j=i; while(j<m.length&&atKey(m[j])===atKey(a))j++;
+      out.push(a[1]<0&&!a[2]?[i,j,a[0]]:[i,j,a[0],a[1],a[2]]); i=j;
+    }
     return out;
   }
   function cleanRuns(r,n){return mapToRuns(runsToMap(r,n))}
-  /* il testo è passato da `a` a `v`: i tratti seguono (il testo inserito prende il colore solo se sta dentro un tratto) */
-  function shiftRuns(r,a,v){
-    if(!r||!r.length)return [];
+  /* il testo è passato da `a` a `v` (assegnato da fuori): la mappa segue; il testo inserito prende l'attributo solo se sta dentro un tratto uguale */
+  function shiftMap(m,a,v){
     var p=0,mx=Math.min(a.length,v.length),q=0,i; while(p<mx&&a.charCodeAt(p)===v.charCodeAt(p))p++;
     while(q<mx-p&&a.charCodeAt(a.length-1-q)===v.charCodeAt(v.length-1-q))q++;
-    var m=runsToMap(r,a.length), left=m.slice(0,p), right=m.slice(a.length-q), n=v.length-q-p, mid=[];
-    var fill=(p>0&&right.length&&left[p-1]&&left[p-1]===right[0])?left[p-1]:'';
+    var left=m.slice(0,p), right=m.slice(a.length-q), n=v.length-q-p, mid=[];
+    var fill=(p>0&&right.length&&left[p-1]&&atKey(left[p-1])===atKey(right[0]))?left[p-1]:null;
     for(i=0;i<n;i++)mid.push(fill);
-    return mapToRuns(left.concat(mid,right));
+    return left.concat(mid,right);
   }
-  function fillRuns(el,v,r){
-    el.textContent=''; var m=runsToMap(r,v.length), i=0, j, t, sp;
+  /* attributi di un tratto sull'elemento (variabili CSS: --z, --ff, --fm; il colore va direttamente) */
+  function runSpan(a){
+    var sp=document.createElement('span'); sp.className='rs';
+    if(a[0]){sp.dataset.c=a[0]; sp.style.color=COL[a[0]]}
+    if(a[1]>=0){sp.dataset.z=a[1]; sp.style.setProperty('--z',ZF[a[1]])}
+    if(a[2]){sp.dataset.f=a[2]; sp.style.setProperty('--ff',FONTS[a[2]].f); sp.style.setProperty('--fm',FONTS[a[2]].m)}
+    return sp;
+  }
+  /* costruisce il testo con i suoi tratti dentro `el`. br=true (campo di modifica): gli a capo sono <br> e in fondo c'è un <br data-s> segnaposto */
+  function buildRuns(el,v,m,br){
+    el.textContent=''; var i=0,j,ch,a,t,sp;
     while(i<v.length){
-      j=i; while(j<v.length&&m[j]===m[i])j++;
+      ch=v.charAt(i);
+      if(br&&ch==='\n'){el.appendChild(document.createElement('br')); i++; continue}
+      a=m[i]; j=i+1;
+      while(j<v.length&&!(br&&v.charAt(j)==='\n')&&atKey(m[j])===atKey(a))j++;
       t=document.createTextNode(v.slice(i,j));
-      if(m[i]){sp=document.createElement('span'); sp.style.color=COL[m[i]]; sp.appendChild(t); el.appendChild(sp)}else el.appendChild(t);
+      if(a){sp=runSpan(a); sp.appendChild(t); el.appendChild(sp)}else el.appendChild(t);
       i=j;
     }
+    if(br&&(!v||v.charAt(v.length-1)==='\n')){var sb=document.createElement('br'); sb.dataset.s='1'; el.appendChild(sb)}
   }
+  function fillRuns(el,v,r){buildRuns(el,v,runsToMap(r,v.length),false)}
   /* istruzioni di riscatto (usate dal blocco Contenuto digitale) */
   function mkHow(x){
     var st=x.steps.trim(), u=x.url.trim().replace(/^https?:\/\//,'').replace(/\/$/,'');
@@ -840,12 +889,8 @@ body.edit .ins{opacity:1;pointer-events:auto}
   /* l'elemento di un blocco non-codice; live=true: toccabile sulla carta, false: solo anteprima nel foglio */
   function mkBlock(x,live,lv){
     if(x.t==='dig')return mkDig(x,lv||levels(1)[0],live);
-    var el;
-    if(x.t==='sign')el=bEl('p','from',x.v?('— '+x.v):'','+ Firma');
-    else{el=bEl('p','txt hand'); fillRuns(el,x.v,x.r)}
-    if(live){
-      tap(el,{sign:'Firma',text:'Testo'}[x.t]+': tocca per modificare',op(x.t,x)); el.dataset.bid=x.id;
-    }
+    var el=bEl('p','txt hand'); fillRuns(el,x.v,x.r);
+    if(live){tap(el,'Testo: tocca per modificare',op(x.t,x)); el.dataset.bid=x.id}
     dress(x,el); return el;
   }
   var fBid=null;
@@ -896,14 +941,12 @@ body.edit .ins{opacity:1;pointer-events:auto}
     switch(type){
       case 'code': return{id:uid(),t:'code',l:'Codice',v:'',qr:true};
       case 'dig': var p=P.psn; return{id:uid(),t:'dig',k:'psn',h:p.where,cs:[''],qr:true,i:true,steps:p.steps,url:p.url};
-      case 'text': return{id:uid(),t:'text',v:''};
-      default: return{id:uid(),t:'sign',v:''};
+      default: return{id:uid(),t:'text',v:''};
     }
   }
   function sampleOf(b){
     var s=JSON.parse(JSON.stringify(b));
-    if(s.t==='sign')s.v='Firma';
-    else if(s.t==='text'){s.v='Titolo\nTesto'}
+    if(s.t==='text'){s.v='Titolo\nTesto'}
     else if(s.t==='dig'){s.cs=s.cs.map(function(v){return v||sample(s.k)})}
     else if(s.t==='code'&&!s.v)s.v='XXXX-XXXX-XXXX';
     return s;
@@ -937,7 +980,7 @@ body.edit .ins{opacity:1;pointer-events:auto}
   }
   function drawBack(){
     hiddenN=renderBack(BL); canAny=false;
-    if(!hiddenN){canAny=renderBack(BL.concat([sampleOf({t:'sign',v:''})]))===0; hiddenN=renderBack(BL)}
+    if(!hiddenN){canAny=renderBack(BL.concat([sampleOf({t:'text',v:''})]))===0; hiddenN=renderBack(BL)}
     placeIns(); updHint();
   }
   function sync(){
@@ -1053,11 +1096,9 @@ body.edit .ins{opacity:1;pointer-events:auto}
     }
     function sizes(el){var cf=ZF[zi(b)]; el.style.setProperty('--kf',(10.5*cf)+'pt'); el.style.setProperty('--qs',(22*cf)+'mm')}
     if(kind==='text'){
-      var el=bEl('div','txt hand'), rw=bEl('div','rw'), ov=bEl('div','ov'), prevV=b.v;
-      ov.setAttribute('aria-hidden','true');
-      var vi=F(true,function(){return b.v},function(v){b.r=shiftRuns(b.r,prevV,v); prevV=v; b.v=v},{max:200,ph:'Scrivi qui il testo',guard:true});
-      vi.classList.add('rich'); rw.appendChild(ov); rw.appendChild(vi); el.appendChild(rw); w.appendChild(el); S.first=vi; S.rich=vi;
-      restyle=function(){redress(b,el); fillRuns(ov,b.v,b.r); if(/\n$/.test(b.v))ov.appendChild(document.createTextNode(' '))};
+      var el=bEl('div','txt hand'), vi=richEdit(b,{max:200,ph:'Scrivi qui il testo'});
+      el.appendChild(vi); w.appendChild(el); S.first=vi; S.rich=vi;
+      restyle=function(){redress(b,el)};
     }else if(kind==='cap'){
       var elc=bEl('div','capx'), ci=F(false,function(){return TITLE},function(v){TITLE=v},{max:50,ph:'Titolo'});
       elc.appendChild(ci); w.appendChild(elc); S.first=ci;
@@ -1066,10 +1107,6 @@ body.edit .ins{opacity:1;pointer-events:auto}
         elc.style.removeProperty('--ff'); fontVars(TF,elc);
         var sz=26*ZF[TS]*FONTS[TF||'hand'].m; ci.style.fontSize=sz+'pt'; while(sz>11&&ci.scrollWidth>ci.clientWidth+1){sz--; ci.style.fontSize=sz+'pt'}
       };
-    }else if(kind==='sign'){
-      var el2=bEl('div','from'), si=F(false,function(){return b.v},function(v){b.v=v},{max:30,ph:'Il tuo nome',guard:true});
-      el2.appendChild(bEl('span','','—')); el2.appendChild(si); w.appendChild(el2); S.first=si;
-      restyle=function(){redress(b,el2); si.size=Math.max(8,si.value.length+1)};
     }else if(kind==='dig'){
       var el3=bEl('div','dig'), wh=bEl('p','where'), ri=F(false,function(){return b.h},function(v){b.h=v},{max:50,ph:'Riga di riscatto',guard:true});
       wh.appendChild(ri); el3.appendChild(wh);
@@ -1115,6 +1152,136 @@ body.edit .ins{opacity:1;pointer-events:auto}
     S.load=function(){ins.forEach(function(x){x.i.value=x.get()}); S.refresh()};
     S.refresh(); return S;
   }
+  /* campo di modifica del Testo: un div modificabile, così ogni parola può avere colore, dimensione e carattere suoi.
+     La verità durante la scrittura è il DOM (si rilegge a ogni `input`); si ridisegna da zero solo per formattare, a capo, incolla, limiti: mai mentre si scrive.
+     Compatibile con le prove: ha `value`, `selectionStart/End`, `setSelectionRange`. */
+  function richEdit(b,o){
+    var ed=document.createElement('div'); ed.className='inl rich';
+    ed.contentEditable='plaintext-only'; if(ed.contentEditable!=='plaintext-only')ed.contentEditable='true';
+    ed.setAttribute('role','textbox'); ed.setAttribute('aria-multiline','true'); ed.setAttribute('data-ph',o.ph||'');
+    ed.spellcheck=false; ed.setAttribute('autocorrect','off'); ed.setAttribute('autocomplete','off'); ed.setAttribute('autocapitalize','sentences');
+    var M={v:b.v,m:runsToMap(b.r,b.v.length)}, last=[b.v.length,b.v.length], composing=false;
+    /* lettura del DOM: testo + attributo di ogni carattere (a capo = <br> o blocchi; il <br data-s> segnaposto non conta) */
+    function readDom(root){
+      var v='',m=[];
+      function put(str,at){for(var i=0;i<str.length;i++){v+=str.charAt(i); m.push(at)}}
+      function attrOf(n){
+        var e=n.parentNode, sp=e&&e.closest?e.closest('.rs'):null; if(!sp)return null;
+        return atOk(sp.dataset.c||'',sp.dataset.z===undefined?-1:+sp.dataset.z,sp.dataset.f||'');
+      }
+      (function walk(p){
+        for(var k=p.firstChild;k;k=k.nextSibling){
+          if(k.nodeType===3)put(k.nodeValue.replace(/[\u200b\r]/g,''),attrOf(k));
+          else if(k.nodeType===1){
+            if(k.nodeName==='BR'){if(!(k.dataset&&k.dataset.s))put('\n',null)}
+            else{if(/^(DIV|P)$/.test(k.nodeName)&&v&&v.charAt(v.length-1)!=='\n')put('\n',null); walk(k)}
+          }
+        }
+      })(root);
+      return{v:v,m:m};
+    }
+    function offsetAt(node,off){var r=document.createRange(); r.setStart(ed,0); r.setEnd(node,off); return readDom(r.cloneContents()).v.length}
+    function posOf(off){
+      var rem=off, k, n=ed.childNodes;
+      for(var i=0;i<n.length;i++){
+        k=n[i];
+        if(k.nodeType===3||(k.nodeType===1&&k.nodeName!=='BR')){
+          var len=k.nodeType===3?k.nodeValue.replace(/[\u200b\r]/g,'').length:readDom(k).v.length;   /* lunghezza del nodo */
+          if(rem<=len){
+            if(k.nodeType===3)return[k,rem];
+            var t=k.firstChild; while(t&&t.nodeType!==3)t=t.firstChild;
+            return t?[t,Math.min(rem,t.nodeValue.length)]:[ed,i];
+          }
+          rem-=len;
+        }else if(k.nodeName==='BR'){
+          if(k.dataset&&k.dataset.s)return[ed,i];
+          if(rem===0)return[ed,i];
+          rem-=1;
+        }
+      }
+      return[ed,n.length];
+    }
+    function setSel(a,e){
+      var p1=posOf(a), p2=posOf(e), r=document.createRange(), s=window.getSelection();
+      try{r.setStart(p1[0],p1[1]); r.setEnd(p2[0],p2[1]); s.removeAllRanges(); s.addRange(r)}catch(x){}
+      last=[a,e];
+    }
+    function curSel(){
+      var s=window.getSelection(); if(!s||!s.rangeCount)return null; var r=s.getRangeAt(0);
+      if(!ed.contains(r.startContainer)||!ed.contains(r.endContainer))return null;
+      return[offsetAt(r.startContainer,r.startOffset),offsetAt(r.endContainer,r.endOffset)];
+    }
+    document.addEventListener('selectionchange',function(){if(!ed.isConnected)return; var c=curSel(); if(c)last=[Math.min(c[0],c[1]),Math.max(c[0],c[1])]});
+    function draw(){buildRuns(ed,M.v,M.m,true); ed.dataset.empty=M.v?'':'1'}
+    function commit(){b.v=M.v; b.r=mapToRuns(M.m)}
+    /* il testo ci sta ancora nella carta? se no si taglia (ricerca binaria) e si avvisa */
+    function fitGuard(){
+      var h0=hiddenN; commit();
+      if(renderBack(BL)>h0){
+        var lo=0,hi=M.v.length-1;
+        while(lo<hi){var mid=(lo+hi+1)>>1; b.v=M.v.slice(0,mid); b.r=mapToRuns(M.m.slice(0,mid)); if(renderBack(BL)>h0)hi=mid-1; else lo=mid}
+        M.v=M.v.slice(0,lo); M.m=M.m.slice(0,lo); commit(); renderBack(BL); toast('Non c’è più spazio nella carta.'); return true;
+      }
+      return false;
+    }
+    function changed(redraw,caret){
+      var cut=false;
+      if(M.v.length>o.max){M.v=M.v.slice(0,o.max); M.m=M.m.slice(0,o.max); cut=true}
+      if(fitGuard())cut=true;
+      if(redraw||cut){draw(); setSel(Math.min(caret,M.v.length),Math.min(caret,M.v.length))}
+      else ed.dataset.empty=M.v?'':'1';
+      sync(); if(fNewB)$('fDone').disabled=isEmpty(fNewB);
+    }
+    /* sostituisce [a,e) con testo (a capo, incolla): prende l'attributo del carattere prima */
+    function insertText(str,a,e){
+      var at=a>0?M.m[a-1]:null, add=[]; for(var i=0;i<str.length;i++)add.push(str.charAt(i)==='\n'?null:at);
+      M.v=M.v.slice(0,a)+str+M.v.slice(e); M.m=M.m.slice(0,a).concat(add,M.m.slice(e));
+      changed(true,a+str.length);
+    }
+    ed.addEventListener('input',function(){
+      var d=readDom(ed); M.v=d.v; M.m=d.m;
+      var s=curSel(), c=s?s[1]:M.v.length;
+      var odd=ed.querySelector('div,p,font,b,i,u,span:not(.rs)')||[].some.call(ed.querySelectorAll('.rs'),function(x){return x.querySelector('.rs')});
+      changed(!!odd&&!composing,c);
+    });
+    ed.addEventListener('compositionstart',function(){composing=true});
+    ed.addEventListener('compositionend',function(){composing=false});
+    ed.addEventListener('beforeinput',function(e){
+      if(e.inputType==='insertParagraph'||e.inputType==='insertLineBreak'){
+        e.preventDefault(); var s=curSel()||last; insertText('\n',Math.min(s[0],s[1]),Math.max(s[0],s[1]));
+      }
+    });
+    ed.addEventListener('paste',function(e){
+      e.preventDefault(); var t=(e.clipboardData||window.clipboardData||{getData:function(){return ''}}).getData('text'); if(!t)return;
+      var s=curSel()||last; insertText(t.replace(/\r\n?/g,'\n'),Math.min(s[0],s[1]),Math.max(s[0],s[1]));
+    });
+    ed.addEventListener('drop',function(e){e.preventDefault()});
+    /* interfaccia per la barra di stile e per le prove */
+    Object.defineProperty(ed,'value',{get:function(){return M.v},set:function(v){v=String(v); M.m=shiftMap(M.m,M.v,v); M.v=v; draw(); commit()}});
+    Object.defineProperty(ed,'selectionStart',{get:function(){return last[0]}});
+    Object.defineProperty(ed,'selectionEnd',{get:function(){return last[1]}});
+    ed.setSelectionRange=function(a,e){setSel(a,e)};
+    ed.attrAt=function(i){return M.m[i]||null};
+    ed.focus=function(){HTMLElement.prototype.focus.call(ed); setSel(M.v.length,M.v.length)};
+    /* applica un attributo a [a,e): patch = {c?, z?, f?} (c '' = colore del blocco, z -1 = dimensione del blocco, f '' = carattere del blocco).
+       Se non entra nella carta si annulla e si avvisa. Restituisce false se annullato */
+    ed.applyFmt=function(a,e,patch){
+      var h0=hiddenN, old=M.m.slice(), i;
+      for(i=a;i<e&&i<M.m.length;i++){
+        var cur=M.m[i]||['',-1,''];
+        M.m[i]=atOk('c' in patch?patch.c:cur[0],'z' in patch?patch.z:cur[1],'f' in patch?patch.f:cur[2]);
+      }
+      commit();
+      if(renderBack(BL)>h0){M.m=old; commit(); renderBack(BL); draw(); setSel(a,e); toast('Non c’è più spazio nella carta.'); return false}
+      draw(); HTMLElement.prototype.focus.call(ed); setSel(a,e); return true;
+    };
+    /* tutto il testo: toglie da ogni tratto gli attributi indicati (il blocco prende il valore nuovo) */
+    ed.stripAttr=function(keys){
+      M.m=M.m.map(function(x){return x&&atOk(keys.c?'':x[0],keys.z?-1:x[1],keys.f?'':x[2])}); commit(); draw();
+    };
+    draw(); commit();
+    return ed;
+  }
   function note(txt){var p=document.createElement('p'); p.className='ff'; p.textContent=txt; return p}
   function xnote(txt){var p=note(txt); p.classList.add('xtra'); return p}
   function snapNow(){return JSON.stringify({BL:BL,TH:TH,T:TITLE,TS:TS,TC:TC,TF:TF})}
@@ -1136,23 +1303,43 @@ body.edit .ins{opacity:1;pointer-events:auto}
     return h<=hiddenN;
   }
   /* barra di stile (dimensione: 4 gradini, quelli che non entrano si spengono; colore: tavolozza chiusa), sopra la tastiera */
+  /* nei fogli con la barra, Annulla e Fine (i veri #fCancel e #fDone) stanno nella barra, sulla stessa riga di Stile e cestino; l'intestazione si nasconde */
+  /* conferma con una finestra dell'app: Annulla, lo sfondo o Esc non eliminano */
+  function askDel(go){
+    var m=$('cfm'); m.hidden=false;
+    var done=function(yes){m.hidden=true; $('cfmOk').onclick=$('cfmNo').onclick=m.onclick=null; if(yes)go()};
+    $('cfmOk').onclick=function(e){e.stopPropagation(); done(true)}; $('cfmNo').onclick=function(e){e.stopPropagation(); done(false)};
+    m.onclick=function(e){if(e.target===m)done(false)};
+  }
+  function undockBtns(){
+    var hd=document.querySelector('#fsheet .shead'); if(!hd)return;
+    if($('fCancel').parentNode!==hd)hd.insertBefore($('fCancel'),hd.firstChild);
+    if($('fDone').parentNode!==hd)hd.appendChild($('fDone'));
+    document.body.classList.remove('docked');
+  }
+  function dockBtns(row){row.appendChild($('fCancel')); row.appendChild($('fDone')); document.body.classList.add('docked')}
   function styleBar(s,onDel){
+    undockBtns();
     var g=$('sbar'); g.innerHTML=''; g.markDots=null;
     /* barra fissa sopra la tastiera: in basso i due pulsanti (Stile a sinistra, Elimina a destra), sopra il pannello di stile che si apre e chiude */
     var sp=document.createElement('div'); sp.className='sp'; sp.hidden=true; g.appendChild(sp);
     var sr=document.createElement('div'); sr.className='sbr'; g.appendChild(sr);
-    var sbt=document.createElement('button'); sbt.type='button'; sbt.className='sbt'; sbt.id='sbtStyle'; sbt.textContent='Aa  Stile'; sbt.setAttribute('aria-expanded','false'); sr.appendChild(sbt);
+    var sbt=document.createElement('button'); sbt.type='button'; sbt.className='sbt'; sbt.id='sbtStyle'; sbt.innerHTML='<span class="aa">Aa</span>Stile<svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg>'; sbt.setAttribute('aria-expanded','false'); sr.appendChild(sbt);
     sbt.addEventListener('click',function(){sp.hidden=!sp.hidden; sbt.setAttribute('aria-expanded',String(!sp.hidden)); layout()});
-    var dbt=document.createElement('button'); dbt.type='button'; dbt.className='sbt del'; dbt.id='sdel'; dbt.textContent='Elimina'; dbt.hidden=!onDel; sr.appendChild(dbt);
+    var dbt=document.createElement('button'); dbt.type='button'; dbt.className='sbt del'; dbt.id='sdel'; dbt.setAttribute('aria-label','Elimina blocco'); dbt.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></svg>'; dbt.hidden=!onDel; sr.appendChild(dbt);
     if(onDel)dbt.addEventListener('click',onDel);
-    var zs=document.createElement('div'); zs.className='zs'; sp.appendChild(zs);
+    sr.appendChild(dbt); sr.appendChild(sbt);
+    var sps=document.createElement('span'); sps.className='sps'; sr.appendChild(sps);
+    dockBtns(sr);
+    function srow(label,el){var r=document.createElement('div'); r.className='sl'; var b=document.createElement('b'); b.textContent=label; r.appendChild(b); r.appendChild(el); sp.appendChild(r)}
+    var zs=document.createElement('div'); zs.className='zs'; srow('Dimensione',zs);
     var zb=[12,14,17,21].map(function(px,i){
       var bt=document.createElement('button'); bt.type='button'; bt.className='zb'; bt.textContent='A'; bt.style.fontSize=px+'px'; bt.setAttribute('aria-label','Dimensione '+ZL[i]);
       bt.addEventListener('click',function(){s.set(i,null); sync(); refresh()}); zs.appendChild(bt); return bt;
     });
     var fbs=[];
     if(s.font){
-      var fr=document.createElement('div'); fr.className='fr'; sp.appendChild(fr);
+      var fr=document.createElement('div'); fr.className='fr'; srow('Carattere',fr);
       Object.keys(FONTS).forEach(function(k){
         var o=FONTS[k], bt=document.createElement('button'); bt.type='button'; bt.className='fb'; bt.dataset.k=k; bt.textContent=o.n; bt.style.fontFamily=o.f; bt.style.fontSize=Math.round(16*o.m)+'px'; bt.setAttribute('aria-label','Carattere '+o.n);
         bt.addEventListener('click',function(){
@@ -1164,8 +1351,7 @@ body.edit .ins{opacity:1;pointer-events:auto}
     }
     var dots=[];
     if(s.color){
-      var vs=document.createElement('span'); vs.className='vs'; sp.appendChild(vs);
-      var cs=document.createElement('div'); cs.className='cs'; sp.appendChild(cs);
+      var cs=document.createElement('div'); cs.className='cs'; srow('Colore',cs);
       ['',].concat(Object.keys(COL)).forEach(function(k){
         var d=document.createElement('button'); d.type='button'; d.className='dot'+(k?'':' auto'); d.dataset.k=k;
         if(k)d.style.setProperty('--c',COL[k]); d.setAttribute('aria-label',k?COLN[k]:'Colore automatico');
@@ -1174,7 +1360,11 @@ body.edit .ins{opacity:1;pointer-events:auto}
     }
     /* toccare la barra non deve togliere il fuoco al campo (e quindi chiudere la tastiera) */
     g.onmousedown=function(e){e.preventDefault()};
-    function markDots(){var c=s.get(); dots.forEach(function(d){d.setAttribute('aria-pressed',String(c.c===d.dataset.k))})}
+    function markDots(){
+      var c=s.get(); dots.forEach(function(d){d.setAttribute('aria-pressed',String(c.c===d.dataset.k))});
+      zb.forEach(function(bt,i){bt.setAttribute('aria-pressed',String(c.z===i))});
+      fbs.forEach(function(bt){bt.setAttribute('aria-pressed',String((c.f||'hand')===bt.dataset.k))});
+    }
     g.markDots=markDots;
     function refresh(){
       var c=s.get();
@@ -1205,8 +1395,9 @@ body.edit .ins{opacity:1;pointer-events:auto}
     function del(){
       if(isNew)return;   /* un blocco appena creato si scarta con Annulla: niente secondo modo per fare la stessa cosa */
       delFn=function(){
-        if(!confirm('Eliminare questo blocco?'))return;
-        var want=captureTops(b.id), k=BL.indexOf(b); if(k>=0)BL.splice(k,1); closeForm(true); if(want)settle(want);
+        askDel(function(){
+          var want=captureTops(b.id), k=BL.indexOf(b); if(k>=0)BL.splice(k,1); closeForm(true); if(want)settle(want);
+        });
       };
     }
     if(kind==='cap'){
@@ -1217,7 +1408,6 @@ body.edit .ins{opacity:1;pointer-events:auto}
       var at=b;
       var IC={
         text:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 11h16M4 16h10"/></svg>',
-        sign:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3 0 4-9 6-9s0 9 3 9 2-5 4-5 1 3 5 3"/></svg>',
         code:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><path d="M14 14h3v3m3 0v3h-3m-3 0v-3" stroke-linecap="round"/></svg>'};
       function opt(cls,type,title,sub,svg,go){
         var ok=canAdd(type,at), bt=document.createElement('button'); bt.type='button'; bt.className='opt '+cls; bt.disabled=!ok;
@@ -1230,14 +1420,11 @@ body.edit .ins{opacity:1;pointer-events:auto}
       if(!dc.disabled){var pl=document.createElement('span'); pl.className='pl'; Object.keys(P).forEach(function(k){if(k==='alt')return; var c=document.createElement('i'); c.textContent=P[k].n; c.style.setProperty('--c',P[k].c); pl.appendChild(c)}); dc.appendChild(pl)}
       fb.appendChild(dc);
       var tl=document.createElement('div'); tl.className='tiles';
-      [['text','Testo','Scrivi una frase'],['sign','Firma','Il tuo nome'],['code','Codice / QR','Codice o link']].forEach(function(it){
+      [['text','Testo','Scrivi una frase'],['code','Codice / QR','Codice o link']].forEach(function(it){
         tl.appendChild(opt('tile',it[0],it[1],it[2],IC[it[0]],function(){addBlock(it[0],at)}));
       });
       fb.appendChild(tl);
       if(!BL.length)fb.appendChild(xnote('La carta è vuota: scegli cosa mettere sul retro.'));
-    }else if(kind==='sign'){
-      $('ftt').textContent='Firma';
-      var SS=focusStage('sign',b); fb.appendChild(SS.el); first=SS.first; pvFn=SS.refresh; del();
     }else if(kind==='text'){
       $('ftt').textContent='Testo';
       var ST=focusStage('text',b); fb.appendChild(ST.el); first=ST.first; pvFn=ST.refresh;
@@ -1301,20 +1488,33 @@ body.edit .ins{opacity:1;pointer-events:auto}
     /* barra di stile sopra la tastiera (dimensione e colore), al posto della vecchia scheda Stile */
     var sty=null;
     if(kind==='cap')sty={get:function(){return{z:TS,c:TC,f:TF||'hand'}},set:function(z,c,f){if(z!=null)TS=z; if(c!=null)TC=c; if(f!=null)TF=f==='hand'?'':f},fit:function(){return true},fitF:function(){return true},color:true,font:true};
-    else if(b&&b.t&&kind!=='add')sty={get:function(){return{z:zi(b),c:b.c||'',f:b.fn||'hand'}},set:function(z,c,f){if(z!=null)b.z=z; if(c!=null){if(c)b.c=c; else delete b.c} if(f!=null){if(f&&f!=='hand')b.fn=f; else delete b.fn}},fit:function(i){return fitsZ(b,i)},fitF:function(k){return fitsF(b,k)},color:b.t!=='code',font:b.t==='text'||b.t==='sign',block:true};
+    else if(b&&b.t&&kind!=='add')sty={get:function(){return{z:zi(b),c:b.c||'',f:b.fn||'hand'}},set:function(z,c,f){if(z!=null)b.z=z; if(c!=null){if(c)b.c=c; else delete b.c} if(f!=null){if(f&&f!=='hand')b.fn=f; else delete b.fn}},fit:function(i){return fitsZ(b,i)},fitF:function(k){return fitsF(b,k)},color:b.t!=='code',font:b.t==='text',block:true};
     if(kind==='text'&&sty&&ST.rich){
-      /* colore per parola: con una selezione il colore va solo a quella parte; senza selezione vale per tutto il testo */
-      var ta=ST.rich, baseGet=sty.get;
-      var selR=function(){var a0=ta.selectionStart,e0=ta.selectionEnd; return a0==null||a0===e0?null:[Math.min(a0,e0),Math.max(a0,e0)]};
-      sty.get=function(){var g0=baseGet(), r=selR(); if(r){var m=runsToMap(b.r,b.v.length); g0.c=m[r[0]]||b.c||''} return g0};
+      /* con una selezione colore, dimensione e carattere valgono solo per quella parte; senza selezione per tutto il testo */
+      var ed=ST.rich, baseGet=sty.get, baseSet=sty.set;
+      var selR=function(){var a0=ed.selectionStart,e0=ed.selectionEnd; return a0===e0?null:[Math.min(a0,e0),Math.max(a0,e0)]};
+      sty.get=function(){
+        var g0=baseGet(), r=selR(); if(r){var at=ed.attrAt(r[0]); g0.c=(at&&at[0])||b.c||''; g0.z=(at&&at[1]>=0)?at[1]:zi(b); g0.f=(at&&at[2])||b.fn||'hand'}
+        return g0;
+      };
+      sty.set=function(z,c,f){
+        var r=selR();
+        if(r){
+          var patch={}; if(z!=null)patch.z=(z===zi(b))?-1:z; if(f!=null)patch.f=(f===(b.fn||'hand'))?'':f;
+          if(patch.z!==undefined||patch.f!==undefined)ed.applyFmt(r[0],r[1],patch);
+        }else{
+          baseSet(z,c,f); ed.stripAttr({z:z!=null,f:f!=null});
+        }
+      };
       sty.pick=function(k){
         var r=selR();
-        if(r){var m=runsToMap(b.r,b.v.length); for(var q=r[0];q<r[1]&&q<m.length;q++)m[q]=k; b.r=mapToRuns(m)}
-        else{if(k)b.c=k; else delete b.c; b.r=[]}
+        if(r)ed.applyFmt(r[0],r[1],{c:k});
+        else{if(k)b.c=k; else delete b.c; ed.stripAttr({c:true})}
       };
-      ['select','keyup','pointerup','touchend'].forEach(function(ev){ta.addEventListener(ev,function(){if($('sbar').markDots)$('sbar').markDots()})});
+      var fz=sty.fit, ff=sty.fitF;
+      sty.fit=function(i){return selR()?true:fz(i)}; sty.fitF=function(k){return selR()?true:ff(k)};
     }
-    if(sty)styleBar(sty,delFn); else $('sbar').hidden=true;
+    if(sty)styleBar(sty,delFn); else{undockBtns(); $('sbar').hidden=true}
     $('fsheet').hidden=false; document.body.style.overflow='hidden'; document.body.classList.add('forming'); document.body.classList.toggle('fcode',!!pvFn);
     markFocus(); if(pvFn)pvFn();
     layout(); setTimeout(function(){layout(); if(pvFn)pvFn()},350);
@@ -1328,16 +1528,17 @@ body.edit .ins{opacity:1;pointer-events:auto}
     if(!ok){var o=JSON.parse(fSnap); BL=o.BL; TH=o.TH; TITLE=o.T; TS=zi({z:o.TS}); TC=COL[o.TC]?o.TC:''; TF=FONTS[o.TF]?o.TF:''}
     else BL=BL.filter(function(x){return !isEmpty(x)});
     sync();
-    $('fsheet').hidden=true; document.body.style.overflow=''; document.body.classList.remove('forming','fcode'); $('sbar').hidden=true;
+    $('fsheet').hidden=true; document.body.style.overflow=''; document.body.classList.remove('forming','fcode'); $('sbar').hidden=true; undockBtns();
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
     layout();
   }
   if(window.ResizeObserver)new ResizeObserver(function(){if(!$('fsheet').hidden)layout()}).observe($('fsheet').firstElementChild);
   $('fDone').addEventListener('click',function(){if(fOk&&fOk()===false)return; closeForm(true)});
   $('fCancel').addEventListener('click',function(){closeForm(false)});
-  $('fsheet').addEventListener('click',function(e){if(e.target===$('fsheet'))closeForm(false)});
+  /* toccare lo sfondo chiude solo il menu "Aggiungi" (niente da perdere); nei fogli di modifica (barra in basso) non fa nulla, altrimenti si perdono le modifiche per un tocco sbagliato */
+  $('fsheet').addEventListener('click',function(e){if(e.target===$('fsheet')&&!document.body.classList.contains('docked'))closeForm(false)});
   $('fbody').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(!$('fDone').disabled)$('fDone').click()}});
-  document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(!$('psheet').hidden)closeP();else if(!$('sheet').hidden)closeSheet(false);else if(!$('fsheet').hidden)closeForm(false)});
+  document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(!$('cfm').hidden)$('cfmNo').click();else if(!$('psheet').hidden)closeP();else if(!$('sheet').hidden)closeSheet(false);else if(!$('fsheet').hidden)closeForm(false)});
   bind($('capOut'),function(){openForm('cap')});
   $('addc').addEventListener('click',function(){if(canAny)openForm('add',BL.length)});
 
@@ -1569,7 +1770,7 @@ body.edit .ins{opacity:1;pointer-events:auto}
   });
 
   /* versione dell'app (mostrata accanto al titolo): va aumentata a ogni modifica, insieme a CACHE in sw.js (lo controlla test/run_all.py) */
-  var VERSION=14; $('ver').textContent='v'+VERSION;
+  var VERSION=19; $('ver').textContent='v'+VERSION;
   try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(function(){})}catch(e){}   /* dove il browser lo consente (non su iPhone) */
   /* uso offline e aggiornamenti: se esce una versione nuova compare "Aggiornamento disponibile" */
   var updShown=false, lastChk=Date.now();
