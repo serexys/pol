@@ -165,7 +165,14 @@ body.edit .ed:empty::before{content:attr(data-ph);color:#a39d92}
 /* barra di stile: sempre sopra la tastiera mentre scrivi */
 .sbar{position:fixed;z-index:25;left:50%;transform:translateX(-50%);width:calc(100% - 16px);max-width:504px;display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:16px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 4px 16px rgba(0,0,0,.18),inset 0 0 0 .5px var(--sep)}
 .sbar[hidden]{display:none}
-.sbar{flex-wrap:wrap}
+.sbar{flex-direction:column;align-items:stretch;gap:6px}
+.sbar .sp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sbar .sp[hidden]{display:none}
+.sbar .sbr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sbt{height:34px;padding:0 14px;border-radius:10px;background:var(--fill);color:var(--tint);font-size:15px;font-weight:600;line-height:1;transition:background .2s,color .2s}
+.sbt[aria-expanded=true]{background:var(--tint);color:#fff}
+.sbt.del{color:#ff3b30}
+.sbt[hidden]{display:none}
 .sbar .fr{order:-1;flex:0 0 100%;display:flex;gap:6px}
 .sbar .fb{flex:1;min-width:0;height:30px;border-radius:9px;background:var(--fill);color:var(--label);line-height:1;white-space:nowrap;overflow:hidden;transition:background .2s,color .2s}
 .sbar .fb[aria-pressed=true]{background:var(--tint);color:#fff}
@@ -180,6 +187,9 @@ body.edit .ed:empty::before{content:attr(data-ph);color:#a39d92}
 .dot[aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--tint)}
 .dot::after{content:"";position:absolute;inset:-5px}
 body.kbopen .xtra{display:none}
+/* con la tastiera aperta il foglio non scorre: l'intestazione resta ferma e, se serve, scorre solo il corpo */
+body.kbopen .sheetbg.tp .sheet{display:flex;flex-direction:column;align-items:stretch;overflow:hidden}
+body.kbopen .sheetbg.tp .fbody{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .pvin{width:74mm;zoom:1.1;display:flex;flex-direction:column;align-items:center;gap:3mm}
 .pvin>*{flex-shrink:0}
 .stg{margin-top:4px;padding:3mm;border-radius:3mm;background:#fbf8f1;color:#2a2a2a;font-family:"IBM Plex Sans",system-ui,sans-serif;display:flex;justify-content:center}
@@ -190,6 +200,11 @@ body.kbopen .xtra{display:none}
 .stg .from{display:flex;justify-content:center;align-items:baseline;gap:.5ch}
 .inl{display:block;width:100%;margin:0;padding:0;border:0;border-radius:0;outline:0;background:transparent;-webkit-appearance:none;appearance:none;resize:none;overflow:hidden;white-space:pre-wrap;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;line-height:inherit;box-shadow:inset 0 -1px 0 rgba(0,0,0,.2)}
 .inl:focus{box-shadow:inset 0 -2px 0 var(--tint)}
+/* colore per parola: il testo colorato sta in un livello sotto il campo, che resta trasparente (si vede solo cursore e selezione) */
+.rw{position:relative;width:100%}
+.rw .ov{position:absolute;left:0;top:0;right:0;pointer-events:none;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;line-height:inherit}
+.rw .inl.rich{position:relative;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--tc,#262626);overflow-wrap:anywhere;word-break:break-word}
+.rw .inl.rich::placeholder{-webkit-text-fill-color:#a39d92;color:#a39d92}
 .inl::placeholder{color:#a39d92;font-weight:400;text-transform:none}
 .stg .from .inl{width:auto}
 .stg .tk{text-align:left}
@@ -615,13 +630,13 @@ body.edit .ins{opacity:1;pointer-events:auto}
   }
   function clean(bl){
     var a=[]; legacy(bl).forEach(function(b){
-      if(b&&b.t==='note')b={id:b.id,t:'text',h:'',v:b.v,z:b.z,c:b.c};   /* vecchia "dedica": ora è un Testo a mano libera */
+      if(b&&b.t==='note')b={id:b.id,t:'text',v:b.v,z:b.z,c:b.c};   /* vecchia "dedica": ora è un Testo a mano libera */
       if(!b||typeof b!=='object'||!TYPES[b.t])return;
       var x={id:str(b.id)||uid(),t:b.t};
       if(b.t==='sign')x.v=str(b.v);
       else if(b.t==='code'){x.l=str(b.l); x.v=str(b.v); x.qr=b.qr!==false}
       else if(b.t==='dig'){x.k=P[b.k]?b.k:'psn'; x.h=str(b.h); x.cs=(Array.isArray(b.cs)?b.cs:[b.v]).slice(0,MAXC).map(str); if(!x.cs.length)x.cs=['']; x.qr=b.qr!==false; x.i=!!b.i; x.steps=str(b.steps); x.url=str(b.url)}
-      else{x.h=str(b.h); x.v=str(b.v)}
+      else{var hh=str(b.h), vv=str(b.v); x.v=hh&&vv?hh+'\n'+vv:hh+vv; if(b.t==='text'){var rr=cleanRuns(b.r,x.v.length); if(rr.length)x.r=rr}}   /* il vecchio titolo del testo diventa la prima riga; r = colore per parola */
       if(b.t!=='dig'&&b.t!=='code'&&b.fn&&b.fn!=='hand'&&FONTS[b.fn])x.fn=b.fn;
       if(typeof b.m==='number'&&b.m>=0&&b.m<150)x.m=Math.round(b.m*10)/10;
       if(zi(b)!==1)x.z=zi(b); if(b.t!=='code'&&COL[b.c])x.c=b.c;
@@ -632,7 +647,7 @@ body.edit .ins{opacity:1;pointer-events:auto}
   /* un blocco senza contenuto non ha motivo di restare (i codici sì: si compilano dopo) */
   function isEmpty(b){
     if(b.t==='sign')return !b.v.trim();
-    if(b.t==='text')return !(b.h.trim()||b.v.trim());
+    if(b.t==='text')return !b.v.trim();
     return false;
   }
   /* da pol-v1 ({B,codes,T,S}) a pol-v2: stesso ordine del retro di prima, senza i campi vuoti */
@@ -771,6 +786,40 @@ body.edit .ins{opacity:1;pointer-events:auto}
   /* applica a un blocco la sua dimensione (--z) e il suo colore (--tc) */
   function fontVars(k,el){var o=FONTS[k]; if(o&&k!=='hand'){el.style.setProperty('--ff',o.f); el.style.setProperty('--fm',o.m)}}
   function dress(x,el){var f=ZF[zi(x)]; if(f!==1)el.style.setProperty('--z',f); fontVars(x.fn,el); if(x.c&&COL[x.c])el.style.setProperty('--tc',COL[x.c])}
+  /* colore per parola (solo blocchi Testo): `r` = tratti colorati [inizio, fine, nome colore] sulle posizioni di `v`; il resto del testo ha il colore del blocco (`c`).
+     Si lavora con una mappa "un colore per carattere" (il testo è corto: max 200 caratteri) e si rifanno i tratti uniti */
+  function runsToMap(r,n){
+    var m=[],i,k; for(i=0;i<n;i++)m.push('');
+    (Array.isArray(r)?r:[]).forEach(function(q){
+      if(!Array.isArray(q)||typeof q[0]!=='number'||typeof q[1]!=='number'||!COL[q[2]])return;
+      for(k=Math.max(0,Math.floor(q[0]));k<Math.min(n,Math.floor(q[1]));k++)m[k]=q[2];
+    });
+    return m;
+  }
+  function mapToRuns(m){
+    var out=[],i=0,j; while(i<m.length){if(!m[i]){i++;continue} j=i; while(j<m.length&&m[j]===m[i])j++; out.push([i,j,m[i]]); i=j}
+    return out;
+  }
+  function cleanRuns(r,n){return mapToRuns(runsToMap(r,n))}
+  /* il testo è passato da `a` a `v`: i tratti seguono (il testo inserito prende il colore solo se sta dentro un tratto) */
+  function shiftRuns(r,a,v){
+    if(!r||!r.length)return [];
+    var p=0,mx=Math.min(a.length,v.length),q=0,i; while(p<mx&&a.charCodeAt(p)===v.charCodeAt(p))p++;
+    while(q<mx-p&&a.charCodeAt(a.length-1-q)===v.charCodeAt(v.length-1-q))q++;
+    var m=runsToMap(r,a.length), left=m.slice(0,p), right=m.slice(a.length-q), n=v.length-q-p, mid=[];
+    var fill=(p>0&&right.length&&left[p-1]&&left[p-1]===right[0])?left[p-1]:'';
+    for(i=0;i<n;i++)mid.push(fill);
+    return mapToRuns(left.concat(mid,right));
+  }
+  function fillRuns(el,v,r){
+    el.textContent=''; var m=runsToMap(r,v.length), i=0, j, t, sp;
+    while(i<v.length){
+      j=i; while(j<v.length&&m[j]===m[i])j++;
+      t=document.createTextNode(v.slice(i,j));
+      if(m[i]){sp=document.createElement('span'); sp.style.color=COL[m[i]]; sp.appendChild(t); el.appendChild(sp)}else el.appendChild(t);
+      i=j;
+    }
+  }
   /* istruzioni di riscatto (usate dal blocco Contenuto digitale) */
   function mkHow(x){
     var st=x.steps.trim(), u=x.url.trim().replace(/^https?:\/\//,'').replace(/\/$/,'');
@@ -793,7 +842,7 @@ body.edit .ins{opacity:1;pointer-events:auto}
     if(x.t==='dig')return mkDig(x,lv||levels(1)[0],live);
     var el;
     if(x.t==='sign')el=bEl('p','from',x.v?('— '+x.v):'','+ Firma');
-    else{el=bEl('p','txt hand'); if(x.h)el.appendChild(bEl('b','',x.h)); el.appendChild(document.createTextNode(x.v))}
+    else{el=bEl('p','txt hand'); fillRuns(el,x.v,x.r)}
     if(live){
       tap(el,{sign:'Firma',text:'Testo'}[x.t]+': tocca per modificare',op(x.t,x)); el.dataset.bid=x.id;
     }
@@ -847,14 +896,14 @@ body.edit .ins{opacity:1;pointer-events:auto}
     switch(type){
       case 'code': return{id:uid(),t:'code',l:'Codice',v:'',qr:true};
       case 'dig': var p=P.psn; return{id:uid(),t:'dig',k:'psn',h:p.where,cs:[''],qr:true,i:true,steps:p.steps,url:p.url};
-      case 'text': return{id:uid(),t:'text',h:'',v:''};
+      case 'text': return{id:uid(),t:'text',v:''};
       default: return{id:uid(),t:'sign',v:''};
     }
   }
   function sampleOf(b){
     var s=JSON.parse(JSON.stringify(b));
     if(s.t==='sign')s.v='Firma';
-    else if(s.t==='text'){s.h='Titolo';s.v='Testo'}
+    else if(s.t==='text'){s.v='Titolo\nTesto'}
     else if(s.t==='dig'){s.cs=s.cs.map(function(v){return v||sample(s.k)})}
     else if(s.t==='code'&&!s.v)s.v='XXXX-XXXX-XXXX';
     return s;
@@ -1004,11 +1053,11 @@ body.edit .ins{opacity:1;pointer-events:auto}
     }
     function sizes(el){var cf=ZF[zi(b)]; el.style.setProperty('--kf',(10.5*cf)+'pt'); el.style.setProperty('--qs',(22*cf)+'mm')}
     if(kind==='text'){
-      var el=bEl('div','txt hand'), tb=bEl('b','');
-      tb.appendChild(F(false,function(){return b.h},function(v){b.h=v},{max:30,ph:'Titolo (facoltativo)',guard:true}));
-      var vi=F(true,function(){return b.v},function(v){b.v=v},{max:140,ph:'Scrivi qui il testo',guard:true});
-      el.appendChild(tb); el.appendChild(vi); w.appendChild(el); S.first=vi;
-      restyle=function(){redress(b,el)};
+      var el=bEl('div','txt hand'), rw=bEl('div','rw'), ov=bEl('div','ov'), prevV=b.v;
+      ov.setAttribute('aria-hidden','true');
+      var vi=F(true,function(){return b.v},function(v){b.r=shiftRuns(b.r,prevV,v); prevV=v; b.v=v},{max:200,ph:'Scrivi qui il testo',guard:true});
+      vi.classList.add('rich'); rw.appendChild(ov); rw.appendChild(vi); el.appendChild(rw); w.appendChild(el); S.first=vi; S.rich=vi;
+      restyle=function(){redress(b,el); fillRuns(ov,b.v,b.r); if(/\n$/.test(b.v))ov.appendChild(document.createTextNode(' '))};
     }else if(kind==='cap'){
       var elc=bEl('div','capx'), ci=F(false,function(){return TITLE},function(v){TITLE=v},{max:50,ph:'Titolo'});
       elc.appendChild(ci); w.appendChild(elc); S.first=ci;
@@ -1087,16 +1136,23 @@ body.edit .ins{opacity:1;pointer-events:auto}
     return h<=hiddenN;
   }
   /* barra di stile (dimensione: 4 gradini, quelli che non entrano si spengono; colore: tavolozza chiusa), sopra la tastiera */
-  function styleBar(s){
-    var g=$('sbar'); g.innerHTML='';
-    var zs=document.createElement('div'); zs.className='zs'; g.appendChild(zs);
+  function styleBar(s,onDel){
+    var g=$('sbar'); g.innerHTML=''; g.markDots=null;
+    /* barra fissa sopra la tastiera: in basso i due pulsanti (Stile a sinistra, Elimina a destra), sopra il pannello di stile che si apre e chiude */
+    var sp=document.createElement('div'); sp.className='sp'; sp.hidden=true; g.appendChild(sp);
+    var sr=document.createElement('div'); sr.className='sbr'; g.appendChild(sr);
+    var sbt=document.createElement('button'); sbt.type='button'; sbt.className='sbt'; sbt.id='sbtStyle'; sbt.textContent='Aa  Stile'; sbt.setAttribute('aria-expanded','false'); sr.appendChild(sbt);
+    sbt.addEventListener('click',function(){sp.hidden=!sp.hidden; sbt.setAttribute('aria-expanded',String(!sp.hidden)); layout()});
+    var dbt=document.createElement('button'); dbt.type='button'; dbt.className='sbt del'; dbt.id='sdel'; dbt.textContent='Elimina'; dbt.hidden=!onDel; sr.appendChild(dbt);
+    if(onDel)dbt.addEventListener('click',onDel);
+    var zs=document.createElement('div'); zs.className='zs'; sp.appendChild(zs);
     var zb=[12,14,17,21].map(function(px,i){
       var bt=document.createElement('button'); bt.type='button'; bt.className='zb'; bt.textContent='A'; bt.style.fontSize=px+'px'; bt.setAttribute('aria-label','Dimensione '+ZL[i]);
       bt.addEventListener('click',function(){s.set(i,null); sync(); refresh()}); zs.appendChild(bt); return bt;
     });
     var fbs=[];
     if(s.font){
-      var fr=document.createElement('div'); fr.className='fr'; g.appendChild(fr);
+      var fr=document.createElement('div'); fr.className='fr'; sp.appendChild(fr);
       Object.keys(FONTS).forEach(function(k){
         var o=FONTS[k], bt=document.createElement('button'); bt.type='button'; bt.className='fb'; bt.dataset.k=k; bt.textContent=o.n; bt.style.fontFamily=o.f; bt.style.fontSize=Math.round(16*o.m)+'px'; bt.setAttribute('aria-label','Carattere '+o.n);
         bt.addEventListener('click',function(){
@@ -1108,20 +1164,22 @@ body.edit .ins{opacity:1;pointer-events:auto}
     }
     var dots=[];
     if(s.color){
-      var vs=document.createElement('span'); vs.className='vs'; g.appendChild(vs);
-      var cs=document.createElement('div'); cs.className='cs'; g.appendChild(cs);
+      var vs=document.createElement('span'); vs.className='vs'; sp.appendChild(vs);
+      var cs=document.createElement('div'); cs.className='cs'; sp.appendChild(cs);
       ['',].concat(Object.keys(COL)).forEach(function(k){
         var d=document.createElement('button'); d.type='button'; d.className='dot'+(k?'':' auto'); d.dataset.k=k;
         if(k)d.style.setProperty('--c',COL[k]); d.setAttribute('aria-label',k?COLN[k]:'Colore automatico');
-        d.addEventListener('click',function(){s.set(null,k); sync(); refresh()}); cs.appendChild(d); dots.push(d);
+        d.addEventListener('click',function(){if(s.pick)s.pick(k); else s.set(null,k); sync(); refresh()}); cs.appendChild(d); dots.push(d);
       });
     }
     /* toccare la barra non deve togliere il fuoco al campo (e quindi chiudere la tastiera) */
     g.onmousedown=function(e){e.preventDefault()};
+    function markDots(){var c=s.get(); dots.forEach(function(d){d.setAttribute('aria-pressed',String(c.c===d.dataset.k))})}
+    g.markDots=markDots;
     function refresh(){
       var c=s.get();
       zb.forEach(function(bt,i){bt.setAttribute('aria-pressed',String(c.z===i)); bt.disabled=i!==c.z&&!s.fit(i)});
-      dots.forEach(function(d){d.setAttribute('aria-pressed',String(c.c===d.dataset.k))});
+      markDots();
       fbs.forEach(function(bt){bt.setAttribute('aria-pressed',String((c.f||'hand')===bt.dataset.k)); bt.disabled=(c.f||'hand')!==bt.dataset.k&&!s.fitF(bt.dataset.k)});
       if(s.block){renderBack(BL); placeIns()}
     }
@@ -1143,11 +1201,13 @@ body.edit .ins{opacity:1;pointer-events:auto}
     fSnap=snapNow(); pvFn=null; fOk=null; fNewB=isNew?b:null; fBid=(b&&b.id&&kind!=='add')?b.id:null;
     var fd=$('fDone'); fd.textContent=isNew?'Aggiungi':'Fine'; fd.disabled=!!isNew&&isEmpty(b); fd.style.visibility=kind==='add'?'hidden':'';
     var fb=$('fbody'), g=document.createElement('div'), first=null; fb.innerHTML=''; g.className='group';
-    function del(label){
+    var delFn=null;
+    function del(){
       if(isNew)return;   /* un blocco appena creato si scarta con Annulla: niente secondo modo per fare la stessa cosa */
-      var g3=document.createElement('div'); g3.className='group xtra'; var rm=rowBtn(label||'Elimina blocco','danger');
-      var doDel=function(){var want=captureTops(b.id), k=BL.indexOf(b); if(k>=0)BL.splice(k,1); closeForm(true); if(want)settle(want)};
-      rm.addEventListener('click',doDel); g3.appendChild(rm); fb.appendChild(g3);
+      delFn=function(){
+        if(!confirm('Eliminare questo blocco?'))return;
+        var want=captureTops(b.id), k=BL.indexOf(b); if(k>=0)BL.splice(k,1); closeForm(true); if(want)settle(want);
+      };
     }
     if(kind==='cap'){
       $('ftt').textContent='Titolo';
@@ -1170,7 +1230,7 @@ body.edit .ins{opacity:1;pointer-events:auto}
       if(!dc.disabled){var pl=document.createElement('span'); pl.className='pl'; Object.keys(P).forEach(function(k){if(k==='alt')return; var c=document.createElement('i'); c.textContent=P[k].n; c.style.setProperty('--c',P[k].c); pl.appendChild(c)}); dc.appendChild(pl)}
       fb.appendChild(dc);
       var tl=document.createElement('div'); tl.className='tiles';
-      [['text','Testo','Titolo e frase'],['sign','Firma','Il tuo nome'],['code','Codice / QR','Codice o link']].forEach(function(it){
+      [['text','Testo','Scrivi una frase'],['sign','Firma','Il tuo nome'],['code','Codice / QR','Codice o link']].forEach(function(it){
         tl.appendChild(opt('tile',it[0],it[1],it[2],IC[it[0]],function(){addBlock(it[0],at)}));
       });
       fb.appendChild(tl);
@@ -1242,12 +1302,27 @@ body.edit .ins{opacity:1;pointer-events:auto}
     var sty=null;
     if(kind==='cap')sty={get:function(){return{z:TS,c:TC,f:TF||'hand'}},set:function(z,c,f){if(z!=null)TS=z; if(c!=null)TC=c; if(f!=null)TF=f==='hand'?'':f},fit:function(){return true},fitF:function(){return true},color:true,font:true};
     else if(b&&b.t&&kind!=='add')sty={get:function(){return{z:zi(b),c:b.c||'',f:b.fn||'hand'}},set:function(z,c,f){if(z!=null)b.z=z; if(c!=null){if(c)b.c=c; else delete b.c} if(f!=null){if(f&&f!=='hand')b.fn=f; else delete b.fn}},fit:function(i){return fitsZ(b,i)},fitF:function(k){return fitsF(b,k)},color:b.t!=='code',font:b.t==='text'||b.t==='sign',block:true};
-    if(sty)styleBar(sty); else $('sbar').hidden=true;
+    if(kind==='text'&&sty&&ST.rich){
+      /* colore per parola: con una selezione il colore va solo a quella parte; senza selezione vale per tutto il testo */
+      var ta=ST.rich, baseGet=sty.get;
+      var selR=function(){var a0=ta.selectionStart,e0=ta.selectionEnd; return a0==null||a0===e0?null:[Math.min(a0,e0),Math.max(a0,e0)]};
+      sty.get=function(){var g0=baseGet(), r=selR(); if(r){var m=runsToMap(b.r,b.v.length); g0.c=m[r[0]]||b.c||''} return g0};
+      sty.pick=function(k){
+        var r=selR();
+        if(r){var m=runsToMap(b.r,b.v.length); for(var q=r[0];q<r[1]&&q<m.length;q++)m[q]=k; b.r=mapToRuns(m)}
+        else{if(k)b.c=k; else delete b.c; b.r=[]}
+      };
+      ['select','keyup','pointerup','touchend'].forEach(function(ev){ta.addEventListener(ev,function(){if($('sbar').markDots)$('sbar').markDots()})});
+    }
+    if(sty)styleBar(sty,delFn); else $('sbar').hidden=true;
     $('fsheet').hidden=false; document.body.style.overflow='hidden'; document.body.classList.add('forming'); document.body.classList.toggle('fcode',!!pvFn);
     markFocus(); if(pvFn)pvFn();
     layout(); setTimeout(function(){layout(); if(pvFn)pvFn()},350);
     if(first){first.focus(); if(kind==='cap')first.select()}
   }
+  document.addEventListener('selectionchange',function(){
+    var a=document.activeElement, sb=$('sbar'); if(!$('fsheet').hidden&&a&&a.classList&&a.classList.contains('rich')&&sb.markDots)sb.markDots();
+  });
   function closeForm(ok){
     pvFn=null; fBid=null;
     if(!ok){var o=JSON.parse(fSnap); BL=o.BL; TH=o.TH; TITLE=o.T; TS=zi({z:o.TS}); TC=COL[o.TC]?o.TC:''; TF=FONTS[o.TF]?o.TF:''}
@@ -1494,7 +1569,7 @@ body.edit .ins{opacity:1;pointer-events:auto}
   });
 
   /* versione dell'app (mostrata accanto al titolo): va aumentata a ogni modifica, insieme a CACHE in sw.js (lo controlla test/run_all.py) */
-  var VERSION=12; $('ver').textContent='v'+VERSION;
+  var VERSION=14; $('ver').textContent='v'+VERSION;
   try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(function(){})}catch(e){}   /* dove il browser lo consente (non su iPhone) */
   /* uso offline e aggiornamenti: se esce una versione nuova compare "Aggiornamento disponibile" */
   var updShown=false, lastChk=Date.now();
