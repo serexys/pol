@@ -1,6 +1,6 @@
 /* Pol: funziona anche senza rete. Si serve prima la copia salvata e intanto si controlla se c'è una versione nuova:
    se index.html è cambiato, la pagina aperta riceve un messaggio e mostra "Aggiornamento disponibile". */
-var CACHE = 'pol-v10';
+var CACHE = 'pol-v12';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
