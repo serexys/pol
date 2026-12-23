@@ -86,7 +86,6 @@ body.edit .fl{animation:none}
 
 /* barra azioni: due pillole dentro un unico vetro */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 
 /* campi toccabili in modalità Modifica */
 .ed{cursor:pointer}
@@ -307,7 +306,6 @@ body.edit .ins{opacity:1;pointer-events:auto}
 .lift{position:relative;z-index:6;background:#fbf8f1;border-radius:2mm;box-shadow:0 2mm 5mm rgba(0,0,0,.3);outline:3px solid var(--tint);outline-offset:-3px;transition:none!important}
 .row:disabled{opacity:.45}
 .tb:disabled{opacity:.4;pointer-events:none}
-.rule{width:14mm;height:.6mm;background:var(--ac);border-radius:1mm}
 .where{font-size:calc(8.5pt*var(--z,1));font-weight:600;color:var(--tc,#2d2d2d);margin:0;padding:1.2mm 3mm}
 .codes{width:100%;display:grid;gap:2.4mm}
 .tk{display:grid;grid-template-columns:1fr auto;border:.35mm solid #2a2a2a;border-radius:2mm;background:#fff;overflow:hidden;text-align:left}
@@ -430,12 +428,12 @@ body.edit .ins{opacity:1;pointer-events:auto}
   var $=function(id){return document.getElementById(id)};
   var P={
     psn:{n:'PlayStation',f:[4,4,4],c:'#0070d1',where:'Riscatta su PlayStation Store',steps:'PlayStation Store › Riscatta codici › inserisci il codice',url:'https://store.playstation.com/redeem'},
-    steam:{n:'Steam',f:[5,5,5],c:'#1b6a9c',where:'Riscatta su Steam',steps:'Steam › Giochi › Attiva un prodotto › incolla il codice',url:'https://store.steampowered.com/account/registerkey'},
+    steam:{n:'Steam',f:[5,5,5],f2:[5,5,5,5,5],c:'#1b6a9c',where:'Riscatta su Steam',steps:'Steam › Giochi › Attiva un prodotto › incolla il codice',url:'https://store.steampowered.com/account/registerkey'},
     xbox:{n:'Xbox',f:[5,5,5,5,5],c:'#107c10',where:'Riscatta su Xbox',steps:'Microsoft Store › Riscatta un codice › inserisci il codice',url:'https://redeem.microsoft.com'},
     nin:{n:'Nintendo',f:[4,4,4,4],c:'#d4000f',where:'Riscatta su Nintendo eShop',steps:'Nintendo eShop › Inserisci un codice › digita il codice',url:''},
     alt:{n:'Altro',c:'#b8402f',where:'Riscatta il tuo codice',steps:'',url:''}
   };
-  var BL=[], TH={k:'game',plat:'psn'}, AL='c';   /* retro: lista ordinata di blocchi + tema */
+  var BL=[], TH={k:'game',plat:'psn'};   /* retro: lista ordinata di blocchi + tema */
   var S={ok:false,src:'',r:1,x:0,y:0,z:1}, D=null;
   var FONTS={hand:{n:'Marcato',f:'"Covered By Your Grace","Bradley Hand",cursive',m:1},cav:{n:'Corsivo',f:'"Caveat","Bradley Hand",cursive',m:1.2},dan:{n:'Elegante',f:'"Dancing Script","Brush Script MT",cursive',m:1},sans:{n:'Classico',f:'"IBM Plex Sans",system-ui,sans-serif',m:.68}};   /* carattere dei testi: si salva la chiave (`fn` nei blocchi, `tf` per il titolo; assente = a mano) */
   var DEF_TITLE='Titolo', TITLE=DEF_TITLE, TS=1, TC='', TF='';   /* dimensione (gradino) e colore del titolo */
@@ -456,7 +454,8 @@ body.edit .ins{opacity:1;pointer-events:auto}
 
   function fit(el,max,min){var s=max;el.style.fontSize=s+'pt';while(s>min&&(el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+1)){s--;el.style.fontSize=s+'pt'}}
   function updHint(){
-    $('hlt').textContent=(showBack&&hiddenN?(hiddenN===1?'1 blocco non entra nella carta':hiddenN+' blocchi non entrano nella carta'):showBack?(BL.length?'Tocca un blocco \u00B7 tieni premuto per spostarlo':'Il retro \u00E8 vuoto: aggiungi ci\u00F2 che vuoi'):'Tocca foto o titolo')+' \u00B7 trascina per girare';
+    var qsm=showBack&&!hiddenN?qrSmall():{bad:0};
+    $('hlt').textContent=(showBack&&hiddenN?(hiddenN===1?'1 blocco non entra nella carta':hiddenN+' blocchi non entrano nella carta'):qsm.bad?(qsm.bad===1?'Un QR è troppo piccolo per stamparlo bene':qsm.bad+' QR sono troppo piccoli per stamparli bene'):showBack?(BL.length?'Tocca un blocco \u00B7 tieni premuto per spostarlo':'Il retro \u00E8 vuoto: aggiungi ci\u00F2 che vuoi'):'Tocca foto o titolo')+' \u00B7 trascina per girare';
     $('addc').hidden=!(showBack&&canAny&&BL.length>0);
   }
   /* i campi toccabili lampeggiano per un attimo: all'avvio, dopo ogni giro e toccando fuori dai campi */
@@ -690,15 +689,70 @@ body.edit .ins{opacity:1;pointer-events:auto}
   }
   function defaults(){
     /* il retro parte vuoto: i blocchi li aggiunge l'utente; tema neutro ("Altro") finché non sceglie una piattaforma */
-    TH={k:'game',plat:'alt'}; BL=[]; AL='c'; TS=1; TC=''; TF='';
+    TH={k:'game',plat:'alt'}; BL=[]; TS=1; TC=''; TF='';
+  }
+  /* La foto (dataURL anche di 2 MB) sta in IndexedDB; in localStorage restano solo i dati di ritaglio ({ok,idb:1,r,x,y,z}).
+     Così il testo si salva in pochi byte e la foto si scrive solo quando cambia. Se IndexedDB non c'è o fallisce (idbDead),
+     si torna a tenere la foto dentro pol-v2, come prima. */
+  var idbDead=false, photoStored=null, photoLoading=false, pendingMeta=null;
+  /* una richiesta a IndexedDB che non risponde entro 8 s (es. blocchi del browser, file://) è un errore: senza, commit() resterebbe in attesa e non salverebbe più niente */
+  function idbRun(mode,fn){
+    return new Promise(function(ok,ko){
+      var done=false, tm=setTimeout(function(){if(!done){done=true; ko(new Error('timeout'))}},8000);
+      function end(f,v){if(done)return; done=true; clearTimeout(tm); f(v)}
+      var rq; try{rq=indexedDB.open('pol',1)}catch(e){end(ko,e);return}
+      rq.onupgradeneeded=function(){rq.result.createObjectStore('kv')};
+      rq.onerror=function(){end(ko,rq.error)};
+      rq.onblocked=function(){end(ko,new Error('blocked'))};
+      rq.onsuccess=function(){
+        var db=rq.result, t, r;
+        try{t=db.transaction('kv',mode); r=fn(t.objectStore('kv'))}catch(e){db.close();end(ko,e);return}
+        t.oncomplete=function(){db.close(); end(ok,r&&r.result)};
+        t.onerror=t.onabort=function(){db.close(); end(ko,t.error)};
+      };
+    });
+  }
+  function idbPut(v){return idbRun('readwrite',function(s){return s.put(v,'photo')})}
+  function idbGet(){return idbRun('readonly',function(s){return s.get('photo')})}
+  function idbDel(){return idbRun('readwrite',function(s){return s.delete('photo')}).catch(function(){})}
+  function lsWrite(sObj){
+    var o={v:2,theme:TH,T:TITLE,ts:TS,tc:TC,tf:TF,S:sObj,blocks:BL};
+    localStorage.setItem(KEY,JSON.stringify(o)); try{localStorage.removeItem(KEY1)}catch(e0){}
+  }
+  function commit(){
+    try{
+      if(!S.ok){
+        if(photoLoading){lsWrite(pendingMeta); return}   /* la foto salvata si sta ancora leggendo: non va cancellata */
+        if(photoStored!==null){photoStored=null; idbDel()}
+        lsWrite(S); return;
+      }
+      if(idbDead){lsWrite(S); return}
+      if(S.src!==photoStored)return;   /* la foto nuova si sta scrivendo: commit() riparte a scrittura finita */
+      lsWrite({ok:true,idb:1,r:S.r,x:S.x,y:S.y,z:S.z});
+    }catch(e){
+      if(S.ok&&idbDead){try{lsWrite({ok:false}); toast('La foto è troppo pesante per il salvataggio automatico: alla riapertura andrà persa.')}catch(e2){toast('Non riesco a salvare: la memoria del dispositivo è piena.')}}
+      else toast('Non riesco a salvare: la memoria del dispositivo è piena.');
+    }
   }
   function save(){
     clearTimeout(saveT);
     saveT=setTimeout(function(){
-      var o={v:2,theme:TH,al:AL,T:TITLE,ts:TS,tc:TC,tf:TF,S:S,blocks:BL};
-      try{localStorage.setItem(KEY,JSON.stringify(o)); try{localStorage.removeItem(KEY1)}catch(e0){}}
-      catch(e){try{o.S={ok:false};localStorage.setItem(KEY,JSON.stringify(o))}catch(e2){}}
+      if(S.ok&&!idbDead&&S.src!==photoStored){
+        var src=S.src;
+        idbPut(src).then(function(){photoStored=src; commit()},function(){idbDead=true; commit()});
+      }else commit();
     },300);
+  }
+  /* rilegge la foto da IndexedDB (asincrono): se nel frattempo l'utente ha già scelto un'altra foto, vince la sua */
+  function loadPhoto(meta){
+    pendingMeta=meta; photoLoading=true;
+    idbGet().then(function(src){
+      photoLoading=false;
+      if(S.ok)return;
+      if(typeof src==='string'&&src.indexOf('data:image/')===0){
+        S={ok:true,src:src,r:+meta.r||1,x:+meta.x||0,y:+meta.y||0,z:+meta.z||1}; photoStored=src; setPhoto(false);
+      }else save();   /* foto non trovata: si salva senza */
+    },function(){photoLoading=false; idbDead=true; save()});
   }
   /* pol-v1 si elimina solo dopo un salvataggio completo di pol-v2 (con foto); se la foto non entra resta come copia */
   function load(){
@@ -707,10 +761,11 @@ body.edit .ins{opacity:1;pointer-events:auto}
       if(raw){o=JSON.parse(raw); if(!o||o.v!==2||!Array.isArray(o.blocks)||!o.theme||!P[o.theme.plat])o=null}
       if(!o)o=migrateV1(JSON.parse(localStorage.getItem(KEY1)));
       if(!o)return false;
-      TH={k:'game',plat:o.theme.plat}; BL=clean(o.blocks); AL=(o.al==='s'||o.al==='e')?o.al:'c';
+      TH={k:'game',plat:o.theme.plat}; BL=clean(o.blocks);
       if(typeof o.T==='string')TITLE=o.T;
       TS=zi({z:o.ts}); TC=COL[o.tc]?o.tc:''; TF=(o.tf&&o.tf!=='hand'&&FONTS[o.tf])?o.tf:'';
-      if(o.S&&o.S.ok&&typeof o.S.src==='string'&&o.S.src.indexOf('data:image/')===0){S=o.S; setPhoto(false)}
+      if(o.S&&o.S.ok&&typeof o.S.src==='string'&&o.S.src.indexOf('data:image/')===0){S=o.S; setPhoto(false)}   /* foto dentro pol-v2: salvataggio di ripiego o vecchio formato; al prossimo save passa in IndexedDB */
+      else if(o.S&&o.S.ok&&o.S.idb)loadPhoto(o.S);
       return true;
     }catch(e){return false}
   }
@@ -752,13 +807,25 @@ body.edit .ins{opacity:1;pointer-events:auto}
   bind($('photo'),function(){if(S.ok)openSheet();else $('file').click()});
   $('file').addEventListener('change',function(e){
     var f=e.target.files&&e.target.files[0]; if(!f)return;
-    var rd=new FileReader();
+    var rd=new FileReader(), bad=function(){toast('Non riesco a leggere questa foto: prova con un’altra.')};
+    rd.onerror=bad;
     rd.onload=function(){
       var im=new Image();
+      im.onerror=bad;
       im.onload=function(){
-        /* si riduce a 2400px: bastano per 600 dpi sul riquadro foto (79 mm) e sta nel salvataggio automatico */
-        var w=im.naturalWidth, h=im.naturalHeight, k=Math.min(1,2400/Math.max(w,h)), src=rd.result;
-        if(k<1){try{var c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); src=c.toDataURL('image/jpeg',.92)}catch(x){}}
+        /* si ricomprime sempre in JPEG su fondo bianco (i PNG trasparenti non diventano neri) e si tiene sotto ~2,2 MB di testo,
+           perché il salvataggio automatico (localStorage, ~5 MB) li duplica: max 2400px bastano per 600 dpi sul riquadro foto (79 mm) */
+        var w=im.naturalWidth, h=im.naturalHeight, src='';
+        if(!w||!h){bad();return}
+        [[2400,.92],[2400,.85],[2000,.85],[1600,.8],[1200,.75]].some(function(t){
+          try{
+            var k=Math.min(1,t[0]/Math.max(w,h)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w*k)); c.height=Math.max(1,Math.round(h*k));
+            var cx=c.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,c.width,c.height); cx.drawImage(im,0,0,c.width,c.height);
+            src=c.toDataURL('image/jpeg',t[1]);
+          }catch(x){src=''}
+          return src&&src.length<=2200000;
+        });
+        if(!src||src.indexOf('data:image/jpeg')!==0){bad();return}
         S={ok:true,src:src,r:w/h,x:0,y:0,z:1};
         setPhoto(true); save();
         openSheet();
@@ -769,11 +836,32 @@ body.edit .ins{opacity:1;pointer-events:auto}
   });
 
   /* retro */
-  var QRC={};   /* cache: il retro si ridisegna più volte a ogni modifica, il QR di uno stesso testo si calcola una volta */
+  var QRC={}, QRQ={}, QRN={};   /* cache: il retro si ridisegna più volte a ogni modifica, il QR di uno stesso testo si calcola una volta (QRQ = oggetto QR, QRC = svg, QRN = numero di quadratini per lato) */
+  /* lato minimo di un quadratino in mm perché il QR stampato si legga bene. È una STIMA (regola pratica), da confermare con una stampa di prova: se i QR piccoli si leggono, abbassala */
+  var QRMIN=.33;
+  /* QR di un testo: correzione d'errore M; se il testo è lungo (da 33 quadratini in su) si prova L, che ne ha meno, e si tiene se ne servono meno.
+     Lo usano sia lo schermo sia l'esportazione, così il disegno è lo stesso. */
+  function qrObj(u){
+    if(QRQ[u])return QRQ[u];
+    qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+    var q=qrcode(0,'M'); q.addData(u); q.make();
+    if(q.getModuleCount()>=33){var l=qrcode(0,'L'); l.addData(u); l.make(); if(l.getModuleCount()<q.getModuleCount())q=l}
+    return QRQ[u]=q;
+  }
   function makeQr(u){
     if(QRC[u]!=null)return QRC[u];
-    var sv=''; try{var q=qrcode(0,'M');q.addData(u);q.make();sv=q.createSvgTag({cellSize:2,margin:0,scalable:true})}catch(e){}
+    var sv=''; try{var q=qrObj(u); sv=q.createSvgTag({cellSize:2,margin:0,scalable:true}); QRN[u]=q.getModuleCount()}catch(e){}
     return QRC[u]=sv;
+  }
+  /* quadratini dei QR sul retro: {min: lato del più piccolo in mm (0 se non ci sono QR), bad: quanti sono sotto QRMIN} */
+  function qrSmall(){
+    var min=0, bad=0, pxmm=96/25.4;
+    [].forEach.call($('back').querySelectorAll('.qq'),function(q){
+      var s=q.querySelector('svg'), n=+q.dataset.n; if(!s||!n)return;
+      var mm=parseFloat(getComputedStyle(s).width)/pxmm/n; if(!(mm>0))return;
+      if(!min||mm<min)min=mm; if(mm<QRMIN)bad++;
+    });
+    return{min:min,bad:bad};
   }
   var TIPQR='Inquadra il QR col telefono.';   /* una sola frase per tutti i QR della carta */
   var STEAM=/steampowered\.com\/account\/registerkey/;
@@ -782,13 +870,13 @@ body.edit .ins{opacity:1;pointer-events:auto}
     return STEAM.test(u)&&c?u.split('?')[0]+'?key='+encodeURIComponent(c):c;
   }
   function mkTk(c,cq,url){
-    var sv=(cq&&c.v&&c.v.trim())?makeQr(payload(c.v,url)):'';
+    var pl=(cq&&c.v&&c.v.trim())?payload(c.v,url):'', sv=pl?makeQr(pl):'';
     var d=document.createElement('div'); d.className='tk'+(sv?'':' noqr'); d.dataset.v=c.v||''; d.dataset.u=url||'';
     var tx=document.createElement('div'); tx.className='tx';
     if(c.l){var s=document.createElement('small'); s.textContent=c.l; tx.appendChild(s)}
     var v=document.createElement('div'); v.className='val'; v.textContent=c.v||'\u2014'; tx.appendChild(v);
     d.appendChild(tx);
-    if(sv){var qq=document.createElement('div'); qq.className='qq'; qq.innerHTML=sv; d.appendChild(qq)}
+    if(sv){var qq=document.createElement('div'); qq.className='qq'; qq.innerHTML=sv; qq.dataset.n=QRN[pl]||''; d.appendChild(qq)}
     return d;
   }
   var pvFn=null, canAny=false, hiddenN=0;
@@ -900,7 +988,7 @@ body.edit .ins{opacity:1;pointer-events:auto}
   }
   function paint(list,lv){
     var b=$('back'), ci=0, i=0;
-    b.innerHTML=''; var free=list.some(function(x){return typeof x.m==='number'}); b.style.justifyContent=free?'flex-start':AL==='s'?'flex-start':AL==='e'?'flex-end':'center';
+    b.innerHTML=''; var free=list.some(function(x){return typeof x.m==='number'}); b.style.justifyContent=free?'flex-start':'center';   /* senza posizioni salvate (m) i blocchi stanno al centro */
     b.style.setProperty('--kf',lv.kf+'pt'); b.style.setProperty('--qs',lv.qs+'mm'); b.classList.toggle('cmp',lv.cmp);
     if(!list.length){
       var big=bEl('button','ins big','+ Aggiungi'); big.type='button'; big.addEventListener('click',function(){openForm('add',0)}); b.appendChild(big); return;
@@ -961,22 +1049,7 @@ body.edit .ins{opacity:1;pointer-events:auto}
   /* punti "+" tra i blocchi (visibili quando i campi lampeggiano): ognuno apre il menu e inserisce lì */
   function placeIns(){
     var b=$('back'); [].forEach.call(b.querySelectorAll('.ins:not(.big)'),function(e){e.remove()});
-    return;   /* i piccoli "+" tra i blocchi sono stati tolti (impossibili da toccare): si aggiunge dal chip sotto la carta */
-    if(!BL.length||hiddenN||!canAny)return;
-    var els=[].slice.call(b.querySelectorAll('[data-bid]')); if(!els.length)return;
-    var H=b.clientHeight, ids=BL.map(function(x){return x.id});
-    function add(y,at,label){
-      if(y<3||y>H-21)return;
-      var e=document.createElement('button'); e.type='button'; e.className='ins'; e.textContent='+'; e.style.top=y+'px';
-      e.setAttribute('aria-label',label); e.addEventListener('click',function(ev){ev.stopPropagation();openForm('add',at)}); b.appendChild(e);
-    }
-    add(els[0].offsetTop-9-9,ids.indexOf(els[0].getAttribute('data-bid')),'Aggiungi un blocco prima');
-    for(var k=1;k<els.length;k++){
-      var pv=els[k-1], nx=els[k];
-      add(((pv.offsetTop+pv.offsetHeight)+nx.offsetTop)/2-9,ids.indexOf(nx.getAttribute('data-bid')),'Aggiungi un blocco qui');
-    }
-    var lz=els[els.length-1];
-    add(lz.offsetTop+lz.offsetHeight,ids.indexOf(lz.getAttribute('data-bid'))+1,'Aggiungi un blocco dopo');
+    /* i piccoli "+" tra i blocchi sono stati tolti (impossibili da toccare): si aggiunge dal chip sotto la carta */
   }
   function drawBack(){
     hiddenN=renderBack(BL); canAny=false;
@@ -995,33 +1068,75 @@ body.edit .ins{opacity:1;pointer-events:auto}
   function need(k){var f=P[k].f; return f?f.reduce(function(a,b){return a+b},0):0}
   function isSample(v){return /^X+(-X+)*$/i.test(v.trim())}
   function sample(k){var f=P[k].f; return f?f.map(function(n){return new Array(n+1).join('X')}).join('-'):'XXXXX-XXXXX-XXXXX'}
+  /* lunghezza massima valida: Steam ha chiavi da 15 e da 25 caratteri (f2 = gruppi del formato lungo) */
+  function maxN(k){var g=P[k].f2||P[k].f; return g?g.reduce(function(a,b){return a+b},0):0}
+  function grp(k,n){var p=P[k]; return(p.f2&&n>need(k))?p.f2:p.f}
+  /* raggruppa col trattino. Non scarta mai caratteri: l'eccesso resta in un gruppo in coda e codeInfo lo segnala */
   function fmtCode(v,k){
     var f=P[k].f; if(!f)return v;
-    var s=v.replace(ALN,'').toUpperCase().slice(0,need(k)), o=[], i=0;
-    f.forEach(function(n){if(i<s.length){o.push(s.substr(i,n)); i+=n}});
+    var s=v.replace(ALN,'').toUpperCase(), o=[], i=0;
+    grp(k,s.length).forEach(function(n){if(i<s.length){o.push(s.substr(i,n)); i+=n}});
+    if(i<s.length)o.push(s.slice(i));
     return o.join('-');
   }
-  /* da un testo incollato ("Il tuo codice è ABCD-EFGH-IJKL, grazie") isola il codice */
+  /* cerca nel testo una serie di gruppi (separati da trattino o spazio) la cui somma è una lunghezza valida; null se non c'è */
+  function findCode(t,k){
+    var re=/[A-Za-z0-9]+/g, m, tk=[];
+    while((m=re.exec(t)))tk.push({s:m[0],a:m.index,b:m.index+m[0].length});
+    function chain(layoutOnly){
+      for(var i=0;i<tk.length;i++){
+        var sum=0, best=-1, j;
+        for(j=i;j<tk.length;j++){
+          if(j>i&&!/^[-\s]+$/.test(t.slice(tk[j-1].b,tk[j].a)))break;
+          sum+=tk[j].s.length; if(sum>maxN(k))break;
+          if(sum===need(k)||sum===maxN(k)){
+            var g=grp(k,sum), ok=!layoutOnly||(j-i+1===g.length&&g.every(function(n,x){return tk[i+x].s.length===n}));
+            if(ok)best=j;
+          }
+        }
+        if(best>=0){
+          var c=tk.slice(i,best+1).map(function(x){return x.s}).join('');
+          /* una frase in minuscolo ("ciao a tutti quanti") non è un codice: servono maiuscole o almeno una cifra */
+          if(/\d/.test(c)||c===c.toUpperCase())return c;
+        }
+      }
+      return null;
+    }
+    return chain(true)||chain(false);
+  }
+  /* da un testo incollato ("Il tuo codice è ABCD-EFGH-IJKL, grazie") isola il codice; se non lo riconosce lascia il testo e avvisa */
   function extractCode(t,k){
     if(!P[k].f)return t.trim();
-    var m=t.match(/[A-Za-z0-9]{3,6}(?:-[A-Za-z0-9]{3,6}){2,4}/); if(m)return fmtCode(m[0],k);
-    var runs=t.split(/[^A-Za-z0-9]+/).filter(function(x){return x.length===need(k)}); if(runs.length)return fmtCode(runs[0],k);
+    var c=findCode(t,k); if(c)return fmtCode(c,k);
+    toast('Non riconosco un codice in questo testo: controlla quello che si è incollato.');
     return fmtCode(t,k);
   }
   function codeInfo(v,k){
     var f=P[k].f; if(!f)return{ok:true,msg:''};
-    var tot=need(k), n=v.replace(ALN,'').length, same=f.every(function(x){return x===f[0]});
-    var fmt=P[k].n+': '+tot+' caratteri'+(same?' ('+f.length+' gruppi da '+f[0]+')':'');
+    var tot=need(k), top=maxN(k), n=v.replace(ALN,'').length, same=top===tot&&f.every(function(x){return x===f[0]});
+    var fmt=P[k].n+': '+(top>tot?tot+' o '+top:tot)+' caratteri'+(same?' ('+f.length+' gruppi da '+f[0]+')':'');
     if(!v.trim())return{ok:false,msg:'Il codice è vuoto. '+fmt+'.'};
     if(isSample(v))return{ok:false,msg:'È il codice di esempio: inserisci quello vero. '+fmt+'.'};
+    if(n>top)return{ok:false,msg:n+' caratteri: ne avanzano '+(n-top)+'. '+fmt+'.'};
     if(n<tot)return{ok:false,msg:n+' di '+tot+' caratteri: ne mancano '+(tot-n)+'. '+fmt+'.'};
-    return{ok:true,msg:'✓ Codice completo ('+tot+' caratteri)'};
+    if(n>tot&&n<top)return{ok:false,msg:n+' caratteri, ne servono '+tot+' o '+top+': ne mancano '+(top-n)+' per il formato lungo. '+fmt+'.'};
+    return{ok:true,msg:'✓ Codice completo ('+n+' caratteri)'};
   }
-  /* cambia piattaforma a un blocco Contenuto digitale: colore, riga, formato del codice, istruzioni e link */
+  /* cambia piattaforma a un blocco Contenuto digitale: colore, formato del codice e, solo se sono ancora quelli
+     predefiniti della piattaforma precedente, riga, istruzioni e link. I codici non si accorciano mai.
+     Se il retro non ci sta più, annulla e restituisce false. */
   function applyPreset(b,k){
-    var p=P[k]; b.k=k; b.h=p.where; b.steps=p.steps; b.url=p.url;
+    var o=P[b.k], p=P[k], old={k:b.k,h:b.h,steps:b.steps,url:b.url,cs:b.cs.slice()}, h0=hiddenN;
+    b.k=k;
+    if(b.h===o.where)b.h=p.where;
+    if(b.steps===o.steps)b.steps=p.steps;
+    if(b.url===o.url)b.url=p.url;
     b.cs=b.cs.map(function(v){return v?(isSample(v)?sample(k):fmtCode(v,k)):v});
-    sync();
+    if(renderBack(BL)>h0){
+      b.k=old.k; b.h=old.h; b.steps=old.steps; b.url=old.url; b.cs=old.cs; renderBack(BL);
+      toast('Non c’è spazio per questa piattaforma.'); return false;
+    }
+    sync(); return true;
   }
 
   /* foglio di modifica unico (titolo, dedica, piattaforma, codici, istruzioni) */
@@ -1211,7 +1326,9 @@ body.edit .ins{opacity:1;pointer-events:auto}
       if(!ed.contains(r.startContainer)||!ed.contains(r.endContainer))return null;
       return[offsetAt(r.startContainer,r.startOffset),offsetAt(r.endContainer,r.endOffset)];
     }
-    document.addEventListener('selectionchange',function(){if(!ed.isConnected)return; var c=curSel(); if(c)last=[Math.min(c[0],c[1]),Math.max(c[0],c[1])]});
+    /* si toglie da solo quando il campo non è più nella pagina (altrimenti se ne accumula uno a ogni apertura del foglio) */
+    function onSel(){if(!ed.isConnected){document.removeEventListener('selectionchange',onSel); return} var c=curSel(); if(c)last=[Math.min(c[0],c[1]),Math.max(c[0],c[1])]}
+    document.addEventListener('selectionchange',onSel);
     function draw(){buildRuns(ed,M.v,M.m,true); ed.dataset.empty=M.v?'':'1'}
     function commit(){b.v=M.v; b.r=mapToRuns(M.m)}
     /* il testo ci sta ancora nella carta? se no si taglia (ricerca binaria) e si avvisa */
@@ -1324,9 +1441,9 @@ body.edit .ins{opacity:1;pointer-events:auto}
     /* barra fissa sopra la tastiera: in basso i due pulsanti (Stile a sinistra, Elimina a destra), sopra il pannello di stile che si apre e chiude */
     var sp=document.createElement('div'); sp.className='sp'; sp.hidden=true; g.appendChild(sp);
     var sr=document.createElement('div'); sr.className='sbr'; g.appendChild(sr);
-    var sbt=document.createElement('button'); sbt.type='button'; sbt.className='sbt'; sbt.id='sbtStyle'; sbt.innerHTML='<span class="aa">Aa</span>Stile<svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg>'; sbt.setAttribute('aria-expanded','false'); sr.appendChild(sbt);
+    var sbt=document.createElement('button'); sbt.type='button'; sbt.className='sbt'; sbt.id='sbtStyle'; sbt.innerHTML='<span class="aa">Aa</span>Stile<svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg>'; sbt.setAttribute('aria-expanded','false');
     sbt.addEventListener('click',function(){sp.hidden=!sp.hidden; sbt.setAttribute('aria-expanded',String(!sp.hidden)); layout()});
-    var dbt=document.createElement('button'); dbt.type='button'; dbt.className='sbt del'; dbt.id='sdel'; dbt.setAttribute('aria-label','Elimina blocco'); dbt.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></svg>'; dbt.hidden=!onDel; sr.appendChild(dbt);
+    var dbt=document.createElement('button'); dbt.type='button'; dbt.className='sbt del'; dbt.id='sdel'; dbt.setAttribute('aria-label','Elimina blocco'); dbt.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></svg>'; dbt.hidden=!onDel;
     if(onDel)dbt.addEventListener('click',onDel);
     sr.appendChild(dbt); sr.appendChild(sbt);
     var sps=document.createElement('span'); sps.className='sps'; sr.appendChild(sps);
@@ -1381,7 +1498,9 @@ body.edit .ins{opacity:1;pointer-events:auto}
       var bt=document.createElement('button'); bt.type='button'; bt.className='sb'; bt.style.setProperty('--c',P[k].c);
       bt.setAttribute('aria-pressed',String(cur===k)); bt.innerHTML='<i></i>'; bt.appendChild(document.createTextNode(P[k].n));
       bt.addEventListener('click',function(){
-        Array.prototype.forEach.call(sg.children,function(x){x.setAttribute('aria-pressed','false')}); bt.setAttribute('aria-pressed','true'); pick(k);
+        if(k===cur)return;
+        if(pick(k)===false)return;   /* non ci sta: resta la scelta di prima */
+        cur=k; Array.prototype.forEach.call(sg.children,function(x){x.setAttribute('aria-pressed','false')}); bt.setAttribute('aria-pressed','true');
       });
       sg.appendChild(bt);
     });
@@ -1434,7 +1553,7 @@ body.edit .ins{opacity:1;pointer-events:auto}
       var st2=note(''), upd2=function(v){var r=codeInfo(v,b.k); st2.textContent=r.msg; st2.className='ff'+(r.ok&&r.msg?' ok':'')};
       var SD=focusStage('dig',b,{onCode:upd2}); fb.appendChild(SD.el); fb.appendChild(st2); first=SD.first; pvFn=SD.refresh;
       var c0=b.cs.filter(function(v){return v})[0]; if(c0)upd2(c0); else if(P[b.k].f)upd2('');
-      var pp=platPicker(b.k,function(k){applyPreset(b,k); SD.load(); upd2(b.cs[0]||'')}); pp.style.marginTop='10px'; fb.appendChild(pp);
+      var pp=platPicker(b.k,function(k){if(!applyPreset(b,k))return false; SD.load(); upd2(b.cs[0]||'')}); pp.style.marginTop='10px'; fb.appendChild(pp);
       var gm=document.createElement('div'); gm.className='group'; var mb=rowBtn('+ Aggiungi un altro codice'); mb.style.cssText='justify-content:center;color:var(--tint);font-weight:600'; mb.addEventListener('click',function(){SD.addCode()}); gm.appendChild(mb); fb.appendChild(gm);
       var g2d=document.createElement('div'); g2d.className='group';
       var il=document.createElement('label'); il.className='row'; il.innerHTML='<span>Istruzioni di riscatto</span>';
@@ -1447,7 +1566,11 @@ body.edit .ins{opacity:1;pointer-events:auto}
       var g3d=document.createElement('div'); g3d.className='group xtra';
       var ql2=document.createElement('label'); ql2.className='row'; ql2.innerHTML='<span>QR nel tagliando</span>';
       var cb2=document.createElement('input'); cb2.type='checkbox'; cb2.className='sw'; cb2.checked=b.qr!==false;
-      cb2.addEventListener('change',function(){b.qr=cb2.checked; sync()}); ql2.appendChild(cb2); g3d.appendChild(ql2);
+      cb2.addEventListener('change',function(){
+        var h0=hiddenN; b.qr=cb2.checked;
+        if(b.qr&&renderBack(BL)>h0){b.qr=false; cb2.checked=false; renderBack(BL); toast('Non c’è spazio per il QR.')}
+        sync(); placeIns();
+      }); ql2.appendChild(cb2); g3d.appendChild(ql2);
       fb.appendChild(g2d); fb.appendChild(g3d);
       if(navigator.clipboard&&navigator.clipboard.readText){
         var gp2=document.createElement('div'); gp2.className='group xtra';
@@ -1461,7 +1584,7 @@ body.edit .ins{opacity:1;pointer-events:auto}
         });
         gp2.appendChild(pb3); fb.appendChild(gp2);
       }
-      fb.appendChild(xnote('Cambiando piattaforma si aggiornano colore, formato del codice, istruzioni e link. Il QR contiene solo il codice: su Steam apre direttamente il riscatto.'));
+      fb.appendChild(xnote('Cambiando piattaforma si aggiornano colore e formato del codice; riga, istruzioni e link cambiano solo se sono ancora quelli predefiniti. Il QR contiene solo il codice: su Steam apre direttamente il riscatto.'));
       del();
     }else if(kind==='code'){
       $('ftt').textContent='Codice / QR';
@@ -1481,7 +1604,11 @@ body.edit .ins{opacity:1;pointer-events:auto}
       var g2=document.createElement('div'); g2.className='group xtra';
       var ql=document.createElement('label'); ql.className='row'; ql.innerHTML='<span>QR nel tagliando</span>';
       var cb=document.createElement('input'); cb.type='checkbox'; cb.className='sw'; cb.checked=b.qr!==false;
-      cb.addEventListener('change',function(){b.qr=cb.checked;sync()}); ql.appendChild(cb); g2.appendChild(ql); fb.appendChild(g2);
+      cb.addEventListener('change',function(){
+        var h0=hiddenN; b.qr=cb.checked;
+        if(b.qr&&renderBack(BL)>h0){b.qr=false; cb.checked=false; renderBack(BL); toast('Non c’è spazio per il QR.')}
+        sync(); placeIns();
+      }); ql.appendChild(cb); g2.appendChild(ql); fb.appendChild(g2);
       fb.appendChild(xnote('Il QR contiene solo il codice o il link: si inquadra e si copia.'));
       del('Elimina codice');
     }
@@ -1590,10 +1717,6 @@ body.edit .ins{opacity:1;pointer-events:auto}
         c.restore();
         c.save(); c.beginPath(); c.rect(p.x,p.y,p.w,p.h); c.clip(); c.strokeStyle='rgba(0,0,0,.14)'; c.lineWidth=.4*MM; c.strokeRect(p.x,p.y,p.w,p.h); c.restore();
       }else{
-        [].forEach.call(el.querySelectorAll('.rule'),function(r){
-          var ru=rel(r.getBoundingClientRect());
-          c.fillStyle=P.alt.c; rr(c,ru.x,ru.y,ru.w,ru.h,.6*MM); c.fill();
-        });
         [].forEach.call(el.querySelectorAll('.tk'),function(tk){
           var t=rel(tk.getBoundingClientRect()), bw=.35*MM;
           c.fillStyle='#fff'; rr(c,t.x,t.y,t.w,t.h,2*MM); c.fill();
@@ -1602,7 +1725,7 @@ body.edit .ins{opacity:1;pointer-events:auto}
           var qb=rel(qq.getBoundingClientRect()), dw=.3*MM;
           c.save(); c.setLineDash([dw*2,dw*1.5]); c.lineWidth=dw; c.strokeStyle='#2a2a2a'; c.beginPath(); c.moveTo(qb.x+dw/2,qb.y); c.lineTo(qb.x+dw/2,qb.y+qb.h); c.stroke(); c.restore();
           var s=rel(qq.querySelector('svg').getBoundingClientRect());
-          var qr=qrcode(0,'M'); qr.addData(payload(tk.dataset.v,tk.dataset.u)); qr.make();
+          var qr=qrObj(payload(tk.dataset.v,tk.dataset.u));
           var n=qr.getModuleCount(), cs=s.w/n; c.fillStyle='#000';
           for(var a=0;a<n;a++)for(var b=0;b<n;b++)if(qr.isDark(a,b))c.fillRect(s.x+b*cs,s.y+a*cs,cs+.04,cs+.04);
         });
@@ -1715,6 +1838,9 @@ body.edit .ins{opacity:1;pointer-events:auto}
     $('ptt').textContent='Stampa'; var pb=$('pbody'); pb.innerHTML='';
     var bad=[], cl=[]; BL.forEach(function(x){if(x.t==='code')cl.push([x.v,'alt']); else if(x.t==='dig')x.cs.forEach(function(v){cl.push([v,x.k])})});
     cl.forEach(function(c,i){var r=codeInfo(c[0]||'',c[1]); if(!r.ok)bad.push((cl.length>1?'Codice '+(i+1)+': ':'')+r.msg.split('. ')[0].replace(/\.$/,''))});
+    if(hiddenN){var hn=note('⚠︎ '+(hiddenN===1?'1 blocco non entra nella carta e non verrà stampato':hiddenN+' blocchi non entrano nella carta e non verranno stampati')+': accorcia i testi o toglili.'); hn.className='ff warn'; hn.style.margin='0 0 10px'; pb.appendChild(hn)}
+    var qsm=qrSmall();
+    if(qsm.bad){var qn=note('⚠︎ '+(qsm.bad===1?'Un QR è troppo piccolo per stamparlo bene':qsm.bad+' QR sono troppo piccoli per stamparli bene')+' (quadratino '+qsm.min.toFixed(2).replace('.',',')+' mm, ne servono almeno '+String(QRMIN).replace('.',',')+'): metti meno codici, accorcia il link o togli il QR.'); qn.className='ff warn'; qn.style.margin='0 0 10px'; pb.appendChild(qn)}
     if(bad.length){var wn=note('⚠︎ '+bad.join(' · ')); wn.className='ff warn'; wn.style.margin='0 0 10px'; pb.appendChild(wn)}
     var g=document.createElement('div'); g.className='group';
     g.appendChild(opt('Stampa o salva PDF (A4)',IOS?'Si apre la condivisione: scegli \u201cStampa\u201d o \u201cSalva su File\u201d':'Foglio A4 con fronte e retro affiancati, in scala reale',function(){exportImgs('pdf')}));
@@ -1755,7 +1881,7 @@ body.edit .ins{opacity:1;pointer-events:auto}
 
   /* nuova polaroid: azzera tutto (dopo conferma) */
   function resetAll(){
-    defaults(); TITLE=DEF_TITLE; S={ok:false,src:'',r:1,x:0,y:0,z:1};
+    defaults(); TITLE=DEF_TITLE; S={ok:false,src:'',r:1,x:0,y:0,z:1}; photoLoading=false; photoStored=null; idbDel();
     $('photo').innerHTML='<div class="ph"><span class="plus" aria-hidden="true">+</span><span>Aggiungi copertina</span></div>';
     try{localStorage.removeItem(KEY); localStorage.removeItem(KEY1)}catch(e){}
     sync(); flip(false); pulse(); closeP(); toast('Nuova polaroid pronta.');
@@ -1770,7 +1896,7 @@ body.edit .ins{opacity:1;pointer-events:auto}
   });
 
   /* versione dell'app (mostrata accanto al titolo): va aumentata a ogni modifica, insieme a CACHE in sw.js (lo controlla test/run_all.py) */
-  var VERSION=19; $('ver').textContent='v'+VERSION;
+  var VERSION=25; $('ver').textContent='v'+VERSION;
   try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(function(){})}catch(e){}   /* dove il browser lo consente (non su iPhone) */
   /* uso offline e aggiornamenti: se esce una versione nuova compare "Aggiornamento disponibile" */
   var updShown=false, lastChk=Date.now();
